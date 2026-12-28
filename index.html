@@ -1050,6 +1050,19 @@ body.dark-theme{background:radial-gradient(ellipse 70% 50% at 15% 5%,rgba(99,102
     </div>
 
     <div class="block" style="margin-top:14px">
+      <div class="block-head"><div class="block-title">💸 Student Expense Tracker</div><span class="cnt-badge" id="expenseTotal">BDT 0 this month</span></div>
+      <div style="padding:15px">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px">
+          <input id="expName" class="inp" placeholder="Ki kinla? e.g. Lunch, Bus">
+          <select id="expCat" class="inp"><option>Food</option><option>Transport</option><option>Books/Print</option><option>Mobile/Internet</option><option>Fees</option><option>Other</option></select>
+          <input id="expAmount" class="inp" type="number" min="1" step="1" placeholder="BDT amount">
+          <button class="btn btn-primary btn-sm" onclick="addExpense()">＋ Add expense</button>
+        </div>
+        <div id="expenseList" style="margin-top:12px"></div>
+      </div>
+    </div>
+
+    <div class="block" style="margin-top:14px">
       <div class="block-head">
         <div class="block-title">⏰ My Reminders</div>
         <button class="btn btn-ghost btn-sm" onclick="clearAllDeadlineReminders()">Clear all</button>
@@ -1065,6 +1078,17 @@ body.dark-theme{background:radial-gradient(ellipse 70% 50% at 15% 5%,rgba(99,102
         <h1>🎮 UIU Game Zone</h1>
         <p>10 addictive mini-games built for everyone — tap to play on your phone, or use the keyboard on laptop / desktop. Trap Runner now has a much bigger surprise-trap platform experience.</p>
         <button class="fs-btn" onclick="toggleGameFullscreen()">⛶ Play Fullscreen</button>
+      </div>
+      <div class="block" style="margin:14px 0;text-align:left">
+        <div class="block-head"><div class="block-title">⌨️ Typing Speed Test</div><span class="cnt-badge" id="typingBest">Best: — WPM</span></div>
+        <div style="padding:15px">
+          <div id="typingText" style="font-size:1.05rem;line-height:1.7;background:rgba(127,127,127,.08);padding:14px;border-radius:12px"></div>
+          <input id="typingInput" class="inp" placeholder="Ekhane type shuru koro — timer nijei cholbe" style="width:100%;margin-top:10px;padding:12px" oninput="typingCheck()" autocomplete="off">
+          <div style="display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap">
+            <button class="btn btn-ghost btn-sm" onclick="typingReset()">↺ New sentence</button>
+            <span id="typingResult" style="font-size:.88rem"></span>
+          </div>
+        </div>
       </div>
       <div class="game-tabs">
         <button class="game-tab active" data-game="trap" onclick="openGame('trap')">😈 Trap Runner</button>
@@ -1260,6 +1284,26 @@ body.dark-theme{background:radial-gradient(ellipse 70% 50% at 15% 5%,rgba(99,102
         <button class="btn btn-primary btn-sm" onclick="addCustomLink()">＋ Add link</button>
       </div>
       <div id="customLinkMsg" style="padding:0 15px 14px;font-size:.8rem"></div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:22px">
+      <div class="block">
+        <div class="block-head"><div class="block-title">▦ QR Code Generator</div></div>
+        <div style="padding:15px">
+          <input id="qrText" class="inp" placeholder="Link ba text likho" style="width:100%" oninput="makeQr()">
+          <div id="qrBox" style="text-align:center;margin-top:12px"></div>
+        </div>
+      </div>
+      <div class="block">
+        <div class="block-head"><div class="block-title">🔑 Password Generator</div></div>
+        <div style="padding:15px">
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-primary btn-sm" onclick="genPassword()">Generate strong password</button>
+            <button class="btn btn-ghost btn-sm" onclick="copyPassword()">📋 Copy</button>
+          </div>
+          <div id="passOut" style="font-family:monospace;font-size:1rem;margin-top:12px;word-break:break-all"></div>
+          <div style="font-size:.72rem;color:var(--muted);margin-top:6px">Browser-ei bane, kothao save hoy na.</div>
+        </div>
+      </div>
     </div>
     <p style="font-size:.72rem;color:var(--muted);text-align:center;margin-top:16px">Link gula official/public source theke neya. Result, payment ar registration-er final info UCAM-ei check koro.</p>
   </div>
@@ -2213,7 +2257,8 @@ function renderTodayStrip(){
     }
   }catch(e){}
   const card=(icon,title,sub,view)=>`<button class="tool-card" type="button" onclick="showView('${view}')"><span class="tool-icon" aria-hidden="true">${icon}</span><span class="tool-card-copy"><strong>${title}</strong><span>${esc(sub)}</span></span><span class="tool-card-arrow" aria-hidden="true">↗</span></button>`;
-  el.innerHTML=card("◎","My CGPA",cgpaLine,"cgpa")+card("◷","Next deadline",deadlineLine,"reminder")+card("🍅","Focus timer","25 min focus, 5 min break — Pomodoro","reminder")+card("🃏","Flashcards","Question | Answer likhe practice koro","reminder");
+  const nc=typeof nextClassLine==="function"?nextClassLine():null;
+  el.innerHTML=card("◎","My CGPA",cgpaLine,"cgpa")+card("◷","Next deadline",deadlineLine,"reminder")+(nc?card("🗓️","Next class",nc,"routine"):"")+card("🌤️","Dhaka weather",weatherLine,"home")+card("🍅","Focus timer","25 min focus, 5 min break — Pomodoro","reminder")+card("🔗","UIU Links","UCAM, eLMS, library — Ctrl+K diye search","links");
 }
 
 
@@ -2284,7 +2329,7 @@ function removeManualClass(i){
   renderManualRoutine();
 }
 /* Backup / restore / share */
-const BACKUP_KEYS=["uiuCgpaDraftV1","uiuSemesterHistory","uiuDeadlineReminders","uiuCoverDraftV1","uiuFlashcards","uiuQuickNotes","uiuManualRoutine","uiuPomoSessions","uiuPomoLog","uiuPomoToday","uiuTheme","uiuLinkFavs","uiuCustomLinks"];
+const BACKUP_KEYS=["uiuCgpaDraftV1","uiuSemesterHistory","uiuDeadlineReminders","uiuCoverDraftV1","uiuFlashcards","uiuQuickNotes","uiuManualRoutine","uiuPomoSessions","uiuPomoLog","uiuPomoToday","uiuTheme","uiuLinkFavs","uiuCustomLinks","uiuExpenses","uiuTypingBest"];
 function backupData(){
   const data={app:"UIU Academic Toolkit",version:1,exportedAt:new Date().toISOString(),items:{}};
   BACKUP_KEYS.forEach(k=>{const v=localStorage.getItem(k);if(v!==null)data.items[k]=v;});
@@ -2476,10 +2521,121 @@ function renderLinks(){
     :'<div style="color:var(--muted);grid-column:1/-1;text-align:center;padding:26px">Kono link pawa jay nai — onno naam diye search koro.</div>';
 }
 
+
+/* ===== Batch 8: expenses, typing test, QR, password, weather/next class, Ctrl+K ===== */
+let expenses=[];try{expenses=JSON.parse(localStorage.getItem("uiuExpenses")||"[]");if(!Array.isArray(expenses))expenses=[];}catch(e){expenses=[]}
+function renderExpenses(){
+  const el=document.getElementById("expenseList");if(!el)return;
+  const now=new Date(),month=expenses.filter(x=>{const d=new Date(x.at);return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear();});
+  const total=month.reduce((sum,x)=>sum+x.amount,0);
+  document.getElementById("expenseTotal").textContent="BDT "+total.toLocaleString("en-IN")+" this month";
+  const byCat={};month.forEach(x=>byCat[x.cat]=(byCat[x.cat]||0)+x.amount);
+  const catLine=Object.entries(byCat).sort((a,b)=>b[1]-a[1]).map(([c,v])=>`${c}: ${v.toLocaleString("en-IN")}`).join(" · ");
+  el.innerHTML=(catLine?`<div style="font-size:.82rem;color:var(--muted);margin-bottom:10px">${esc(catLine)}</div>`:"")+
+    (expenses.length?expenses.slice(0,8).map((x,i)=>`<div style="display:flex;gap:10px;align-items:center;padding:8px 12px;border:1px solid var(--border);border-radius:10px;margin-bottom:6px;flex-wrap:wrap"><strong>${esc(x.name)}</strong><span style="color:var(--muted);font-size:.82rem">${esc(x.cat)} · ${new Date(x.at).toLocaleDateString("en-GB")}</span><strong style="margin-left:auto">BDT ${x.amount.toLocaleString("en-IN")}</strong><button class="btn btn-ghost btn-sm" onclick="removeExpense(${i})">✕</button></div>`).join("")
+    :'<div style="font-size:.85rem;color:var(--muted)">Ekhono khoroch add koro nai. Lunch, bus vara — likhe rakho, mash seshe hisab clear.</div>');
+}
+function addExpense(){
+  const name=document.getElementById("expName")?.value.trim(),cat=document.getElementById("expCat")?.value,amount=parseFloat(document.getElementById("expAmount")?.value);
+  if(!name||!Number.isFinite(amount)||amount<=0)return;
+  expenses.unshift({name:name.slice(0,50),cat,amount:Math.round(amount),at:Date.now()});
+  try{localStorage.setItem("uiuExpenses",JSON.stringify(expenses.slice(0,300)));}catch(e){}
+  document.getElementById("expName").value="";document.getElementById("expAmount").value="";
+  renderExpenses();
+}
+function removeExpense(i){expenses.splice(i,1);try{localStorage.setItem("uiuExpenses",JSON.stringify(expenses));}catch(e){}renderExpenses();}
+/* Typing test */
+const TYPING_SENTENCES=[
+ "United International University students learn computer science with practice and patience every day.",
+ "A good programmer writes clean code, tests it carefully, and never stops learning new tools.",
+ "Dhaka traffic is slow in the morning, so smart students leave home early for their first class.",
+ "Regular revision before the exam is the secret behind a strong CGPA and a calm mind."
+];
+let typingSentence="",typingStart=0;
+function typingReset(){
+  typingSentence=TYPING_SENTENCES[Math.floor(Math.random()*TYPING_SENTENCES.length)];
+  typingStart=0;
+  const t=document.getElementById("typingText");if(t)t.textContent=typingSentence;
+  const inp=document.getElementById("typingInput");if(inp)inp.value="";
+  const r=document.getElementById("typingResult");if(r)r.textContent="";
+  const best=localStorage.getItem("uiuTypingBest");
+  const b=document.getElementById("typingBest");if(b)b.textContent="Best: "+(best?best+" WPM":"— WPM");
+}
+function typingCheck(){
+  const inp=document.getElementById("typingInput"),r=document.getElementById("typingResult");
+  if(!inp||!typingSentence)return;
+  if(!typingStart&&inp.value.length===1)typingStart=Date.now();
+  const typed=inp.value,correct=[...typed].filter((ch,i)=>ch===typingSentence[i]).length;
+  const acc=typed.length?Math.round(correct/typed.length*100):100;
+  if(typed.length>=typingSentence.length){
+    const mins=(Date.now()-typingStart)/60000,wpm=Math.round((correct/5)/mins);
+    const best=Number(localStorage.getItem("uiuTypingBest")||0);
+    if(wpm>best)try{localStorage.setItem("uiuTypingBest",wpm);}catch(e){}
+    if(r)r.innerHTML=`🎉 <strong>${wpm} WPM</strong> · accuracy ${acc}%`;
+    typingResetKeep(wpm,acc);
+  }else if(r)r.textContent=`${typed.length}/${typingSentence.length} characters · accuracy ${acc}%`;
+}
+function typingResetKeep(wpm,acc){
+  const r=document.getElementById("typingResult");
+  typingReset();
+  if(r)r.innerHTML=`🎉 <strong>${wpm} WPM</strong> · accuracy ${acc}% — arekta try koro!`;
+}
+/* QR + password */
+function makeQr(){
+  const text=document.getElementById("qrText")?.value.trim(),box=document.getElementById("qrBox");
+  if(!box)return;
+  box.innerHTML=text?`<img alt="QR code" width="180" height="180" style="border-radius:12px;background:#fff;padding:8px" src="https://api.qrserver.com/v1/create-qr-code/?size=360x360&data=${encodeURIComponent(text)}"><div style="font-size:.75rem;color:var(--muted);margin-top:6px">Screenshot ba long-press kore save koro</div>`:"";
+}
+function genPassword(){
+  const chars="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%&*";
+  const arr=new Uint32Array(16);crypto.getRandomValues(arr);
+  const pass=[...arr].map(n=>chars[n%chars.length]).join("");
+  const out=document.getElementById("passOut");if(out)out.textContent=pass;
+}
+function copyPassword(){
+  const pass=document.getElementById("passOut")?.textContent||"";
+  if(pass&&navigator.clipboard)navigator.clipboard.writeText(pass).catch(()=>{});
+}
+/* Today strip: next class + Dhaka weather */
+function nextClassLine(){
+  try{
+    const classes=JSON.parse(localStorage.getItem("uiuManualRoutine")||"[]");
+    if(!Array.isArray(classes)||!classes.length)return null;
+    const dayNames=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+    const now=new Date();
+    for(let add=0;add<7;add++){
+      const d=new Date(now.getTime()+add*86400000),day=dayNames[d.getDay()];
+      const items=classes.filter(c=>c.day===day).sort((a,b)=>a.start.localeCompare(b.start));
+      for(const c of items){
+        const [h,m]=c.start.split(":").map(Number);
+        const when=new Date(d);when.setHours(h,m,0,0);
+        if(when>now)return c.course+" — "+(add===0?"ajke":add===1?"kalke":day)+" "+c.start+(c.room?" · Room "+c.room:"");
+      }
+    }
+  }catch(e){}
+  return null;
+}
+let weatherLine="Dhaka weather load hocche...";
+function loadWeather(){
+  fetch("https://api.open-meteo.com/v1/forecast?latitude=23.81&longitude=90.41&current=temperature_2m,weather_code&timezone=Asia%2FDhaka")
+    .then(r=>r.json()).then(data=>{
+      const t=data?.current?.temperature_2m,code=data?.current?.weather_code;
+      const label=code===0?"☀️ Clear":code<=3?"⛅ Partly cloudy":code<=48?"🌫️ Foggy":code<=67?"🌧️ Rain":code<=77?"❄️ Snow":code<=82?"🌦️ Showers":"⛈️ Thunderstorm";
+      weatherLine=Number.isFinite(t)?`Dhaka ekhon ${Math.round(t)}°C · ${label}`:"Weather pawa jay nai";
+      renderTodayStrip();
+    }).catch(()=>{weatherLine="Weather pawa jay nai (offline?)";});
+}
+document.addEventListener("keydown",e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){
+    e.preventDefault();showView("links");
+    setTimeout(()=>document.getElementById("linkSearch")?.focus(),60);
+  }
+});
+
 document.getElementById("grade-ref").innerHTML=GRADES.map(g=>`<tr><td><strong>${g.l}</strong></td><td><span class="gp-pill" style="background:${col(g.gp)}1a;color:${col(g.gp)}">${g.gp.toFixed(2)}</span></td><td>${g.lo} – ${g.hi}</td><td style="color:${col(g.gp)}">${g.label}</td></tr>`).join("");
 if(!restoreCgpaDraft()){addRegCourse();addRegCourse();addRegCourse();renderRet();}
 cgpaDraftReady=true;
-showInputWarnings();calcMarksGrade();calcAttendance();calcFinalNeeded();calcTargetPlan();renderHistory();restoreCoverDraft();updateCover();pomoDraw();flashDraw();renderTodayStrip();calcTuition();makeCitation();planStudy();renderManualRoutine();convertPct();quickCalc();pomoWeekDraw();renderLinks();{const q=document.getElementById("quickNotes");if(q)q.value=localStorage.getItem("uiuQuickNotes")||"";}
+showInputWarnings();calcMarksGrade();calcAttendance();calcFinalNeeded();calcTargetPlan();renderHistory();restoreCoverDraft();updateCover();pomoDraw();flashDraw();renderTodayStrip();calcTuition();makeCitation();planStudy();renderManualRoutine();convertPct();quickCalc();pomoWeekDraw();renderLinks();renderExpenses();typingReset();loadWeather();{const q=document.getElementById("quickNotes");if(q)q.value=localStorage.getItem("uiuQuickNotes")||"";}
 
 /* Initial cover preview */
 try{updateCover();}catch(err){console.error("Cover initialization error:",err);}
