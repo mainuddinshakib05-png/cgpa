@@ -379,7 +379,7 @@ begin
     raise exception 'A signed-in browser session is required.';
   end if;
 
-  if p_page not in ('home', 'cgpa', 'cover', 'games', 'reminder', 'routine') then
+  if p_page not in ('home', 'cgpa', 'cover', 'games', 'reminder', 'routine', 'links') then
     raise exception 'The requested analytics page is invalid.';
   end if;
 
@@ -465,6 +465,28 @@ begin
         order by visit_count desc, visit.page_path
         limit 10
       ) as page
+    ), '[]'::jsonb),
+    'visits_7d', (
+      select count(*) from public.uiu_page_visits as visit
+      where visit.visited_at >= now() - interval '7 days'
+    ),
+    'visitors_7d', (
+      select count(distinct visit.user_id) from public.uiu_page_visits as visit
+      where visit.visited_at >= now() - interval '7 days'
+    ),
+    'visits_total', (select count(*) from public.uiu_page_visits),
+    'daily_visits', coalesce((
+      select jsonb_agg(
+        jsonb_build_object('day', to_char(day.day, 'YYYY-MM-DD'), 'visits', coalesce(counts.visits, 0), 'visitors', coalesce(counts.visitors, 0))
+        order by day.day
+      )
+      from generate_series(date_trunc('day', now()) - interval '6 days', date_trunc('day', now()), interval '1 day') as day(day)
+      left join (
+        select date_trunc('day', visit.visited_at) as day, count(*) as visits, count(distinct visit.user_id) as visitors
+        from public.uiu_page_visits as visit
+        where visit.visited_at >= date_trunc('day', now()) - interval '6 days'
+        group by 1
+      ) as counts on counts.day = day.day
     ), '[]'::jsonb),
     'active_pages', coalesce((
       select jsonb_agg(

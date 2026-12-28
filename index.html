@@ -1364,7 +1364,22 @@ body.dark-theme{background:radial-gradient(ellipse 70% 50% at 15% 5%,rgba(99,102
           <div class="admin-stat"><span>Active students (last 90 seconds)</span><strong id="adminActiveUsers">—</strong></div>
           <div class="admin-stat"><span>Visits today</span><strong id="adminVisitsToday">—</strong></div>
           <div class="admin-stat"><span>Anonymous students today</span><strong id="adminVisitorsToday">—</strong></div>
+          <div class="admin-stat"><span>Visits · last 7 days</span><strong id="adminVisits7d">—</strong></div>
+          <div class="admin-stat"><span>Students · last 7 days</span><strong id="adminVisitors7d">—</strong></div>
+          <div class="admin-stat"><span>Total visits (90 days)</span><strong id="adminVisitsTotal">—</strong></div>
         </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:18px">
+          <div>
+            <h2>Tool share · pie chart</h2>
+            <div id="adminPieChart" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"></div>
+          </div>
+          <div>
+            <h2>Visits per tool · bar chart</h2>
+            <div id="adminBarChart"></div>
+          </div>
+        </div>
+        <h2 style="margin-top:19px">Daily visits · last 7 days</h2>
+        <div id="adminDailyChart"></div>
         <h2>Most visited tools · last 7 days</h2>
         <div style="overflow-x:auto">
           <table class="admin-table">
@@ -1380,6 +1395,19 @@ body.dark-theme{background:radial-gradient(ellipse 70% 50% at 15% 5%,rgba(99,102
           </table>
         </div>
         <div id="adminAnalyticsStatus" class="admin-status" role="status">Only anonymous account IDs, page names and activity times are collected. No IP location or student names are displayed.</div>
+      </section>
+      <section class="admin-card">
+        <h2>🔐 Admin restrictions &amp; security</h2>
+        <div style="font-size:.9rem;line-height:1.9">
+          ✅ <strong>Only your admin account</strong> can open this panel, publish routine, or see analytics — checked on the server, not just hidden in the page.<br>
+          ✅ <strong>5 wrong passwords = 5 minute lock</strong> on this browser, plus Supabase's own login rate limit.<br>
+          ✅ <strong>Auto sign-out</strong> after 15 minutes without activity in the admin panel.<br>
+          ✅ <strong>Publish confirmation</strong> — routine publish er age confirm chaibe, bhul kore chap porle hobe na.<br>
+          ✅ <strong>PDF only</strong> — routine file obossoi PDF, size ar entry limit server-e check hoy.<br>
+          ✅ <strong>Student privacy</strong> — analytics-e naam, email, IP kichui nai; shudhu anonymous count.<br>
+          ⚠️ <strong>Tomar kaj:</strong> admin password karo sathe share koro na, Supabase account-e two-factor (2FA) on rakho, ar routine publish er age preview check koro.
+        </div>
+        <div id="adminSessionStatus" class="admin-status" role="status">Session security active.</div>
       </section>
     </div>
   </div>

@@ -294,6 +294,7 @@
     const semester = el("routineSemester").value.trim();
     if (!semester) { setPublishStatus("Enter the semester name.", "warn"); return; }
     if (state.preview.entries.length > 12000) { setPublishStatus("The PDF has more than 12,000 detected class meetings.", "warn"); return; }
+    if (!confirm(`Publish "${semester}" routine for all students? This replaces the current live routine.`)) return;
     const button = el("publishRoutineButton");
     button.disabled = true;
     let path = "";
@@ -338,9 +339,33 @@
     } finally { button.disabled = false; }
   };
 
+
+  let adminIdleTimer = null;
+  function startAdminIdleTimer() {
+    const reset = () => {
+      clearTimeout(adminIdleTimer);
+      if (!state.admin) return;
+      adminIdleTimer = setTimeout(async () => {
+        if (state.admin && window.signOutAdmin) {
+          await window.signOutAdmin();
+          setAdminStatus("Auto signed out after 15 minutes without activity.", "warn");
+        }
+      }, 15 * 60000);
+      const session = el("adminSessionStatus");
+      if (session) session.textContent = "Session security active — auto sign-out in 15 minutes without activity.";
+    };
+    ["click", "keydown", "touchstart"].forEach(name => document.addEventListener(name, reset, { passive: true }));
+    reset();
+  }
+
   window.signInAdmin = async event => {
     event.preventDefault();
     if (!client) { setAdminStatus("Configure Supabase first using supabase-config.js.", "warn"); return; }
+    const lockUntil = Number(localStorage.getItem("uiuAdminLockUntil") || 0);
+    if (lockUntil > Date.now()) {
+      setAdminStatus(`Too many wrong passwords. Try again in ${Math.ceil((lockUntil - Date.now()) / 60000)} minute(s).`, "warn");
+      return;
+    }
     const button = el("adminSignInButton");
     button.disabled = true;
     try {
@@ -356,9 +381,18 @@
         if (signOut.error) console.error("Rejected admin sign-out failed:", signOut.error);
         throw new Error("This account is not authorized as a toolkit administrator.");
       }
+      localStorage.removeItem("uiuAdminFailCount");
+      localStorage.removeItem("uiuAdminLockUntil");
       await window.refreshAdminAccess();
+      startAdminIdleTimer();
     } catch (error) {
       console.error("Administrator sign-in failed:", error);
+      const fails = Number(localStorage.getItem("uiuAdminFailCount") || 0) + 1;
+      localStorage.setItem("uiuAdminFailCount", fails);
+      if (fails >= 5) {
+        localStorage.setItem("uiuAdminLockUntil", Date.now() + 5 * 60000);
+        localStorage.setItem("uiuAdminFailCount", 0);
+      }
       setAdminStatus(`Sign-in failed: ${describeServiceError(error)}`, "warn");
     } finally { button.disabled = false; el("adminPassword").value = ""; }
   };
@@ -409,6 +443,56 @@
     setAdminStatus("You have signed out of the administrator dashboard.", "ok");
     try { await ensureSession(); } catch (sessionError) { console.error("Anonymous visitor session restore failed:", sessionError); }
   };
+
+  const CHART_COLORS = ["#f58220", "#6366f1", "#06b6d4", "#34d399", "#fbbf24", "#f87171", "#a78bfa", "#94a3b8"];
+  const PAGE_LABELS = { home: "Home", cgpa: "CGPA", cover: "Cover Page", games: "Games", reminder: "Reminders", routine: "Routine", links: "UIU Links" };
+  const pageLabel = page => PAGE_LABELS[page] || page;
+  function renderAdminCharts(data) {
+    const top = (data.top_pages || []).filter(row => Number(row.visits) > 0);
+    const pie = el("adminPieChart"), bar = el("adminBarChart"), daily = el("adminDailyChart");
+    if (!pie || !bar || !daily) return;
+    if (!top.length) {
+      pie.innerHTML = '<span style="color:var(--muted);font-size:.88rem">Student-ra site use shuru korlei pie chart ekhane dekhabe.</span>';
+      bar.innerHTML = ""; daily.innerHTML = "";
+      return;
+    }
+    const total = top.reduce((sum, row) => sum + Number(row.visits), 0);
+    let angle = -90;
+    const slices = top.map((row, i) => {
+      const share = Number(row.visits) / total, start = angle, end = angle + share * 360; angle = end;
+      const r = 70, cx = 80, cy = 80;
+      const p1 = [cx + r * Math.cos(start * Math.PI / 180), cy + r * Math.sin(start * Math.PI / 180)];
+      const p2 = [cx + r * Math.cos(end * Math.PI / 180), cy + r * Math.sin(end * Math.PI / 180)];
+      const large = share > 0.5 ? 1 : 0;
+      const path = share >= 0.999
+        ? `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${CHART_COLORS[i % CHART_COLORS.length]}"/>`
+        : `<path d="M${cx},${cy} L${p1[0].toFixed(1)},${p1[1].toFixed(1)} A${r},${r} 0 ${large} 1 ${p2[0].toFixed(1)},${p2[1].toFixed(1)} Z" fill="${CHART_COLORS[i % CHART_COLORS.length]}"/>`;
+      return path;
+    }).join("");
+    pie.innerHTML = `<svg width="160" height="160" viewBox="0 0 160 160" role="img" aria-label="Tool share pie chart">${slices}<circle cx="80" cy="80" r="34" fill="var(--card)"/><text x="80" y="76" text-anchor="middle" font-size="15" font-weight="800" fill="var(--text)">${total}</text><text x="80" y="93" text-anchor="middle" font-size="9" fill="var(--muted)">visits · 7d</text></svg>`
+      + '<div style="font-size:.85rem;line-height:1.9">' + top.map((row, i) =>
+        `<div><span style="display:inline-block;width:11px;height:11px;border-radius:3px;background:${CHART_COLORS[i % CHART_COLORS.length]};margin-right:7px"></span>${pageLabel(row.page)} — <strong>${Math.round(Number(row.visits) / total * 100)}%</strong></div>`).join("") + "</div>";
+    const maxVisits = Math.max(...top.map(row => Number(row.visits)));
+    bar.innerHTML = top.map((row, i) => `
+      <div style="display:grid;grid-template-columns:96px 1fr 44px;gap:9px;align-items:center;margin-bottom:8px;font-size:.85rem">
+        <span>${pageLabel(row.page)}</span>
+        <span style="background:rgba(127,127,127,.14);border-radius:7px;height:17px;overflow:hidden"><span style="display:block;height:100%;width:${Math.max(3, Number(row.visits) / maxVisits * 100)}%;background:${CHART_COLORS[i % CHART_COLORS.length]};border-radius:7px"></span></span>
+        <strong>${row.visits}</strong>
+      </div>`).join("");
+    const days = data.daily_visits || [];
+    if (days.length) {
+      const maxDay = Math.max(1, ...days.map(d => Number(d.visits)));
+      daily.innerHTML = '<div style="display:flex;gap:10px;align-items:flex-end;height:120px;padding-top:8px">' + days.map(d => `
+        <div style="flex:1;text-align:center">
+          <div style="font-size:.78rem;font-weight:700">${d.visits}</div>
+          <div style="height:${Math.max(4, Number(d.visits) / maxDay * 78)}px;background:linear-gradient(180deg,#f58220,#fbbf24);border-radius:7px 7px 2px 2px;margin:4px auto;max-width:44px"></div>
+          <div style="font-size:.72rem;color:var(--muted)">${new Date(d.day + "T00:00:00").toLocaleDateString("en-GB", { weekday: "short" })}</div>
+        </div>`).join("") + "</div>";
+    } else {
+      daily.innerHTML = '<span style="color:var(--muted);font-size:.88rem">Daily chart pete updated database setup run korte hobe (supabase-setup.sql).</span>';
+    }
+  }
+
   window.refreshAdminAnalytics = async () => {
     if (!client || !state.admin) return;
     status("adminAnalyticsStatus", "Loading current statistics…");
@@ -418,16 +502,20 @@
       el("adminActiveUsers").textContent = data.active_users;
       el("adminVisitsToday").textContent = data.visits_today;
       el("adminVisitorsToday").textContent = data.visitors_today;
+      if (el("adminVisits7d")) el("adminVisits7d").textContent = data.visits_7d ?? "—";
+      if (el("adminVisitors7d")) el("adminVisitors7d").textContent = data.visitors_7d ?? "—";
+      if (el("adminVisitsTotal")) el("adminVisitsTotal").textContent = data.visits_total ?? "—";
+      renderAdminCharts(data);
       const top = el("adminTopPages"), active = el("adminActivePages");
       top.replaceChildren(); active.replaceChildren();
       (data.top_pages || []).forEach(row => {
         const tr = document.createElement("tr");
-        [`${row.page}`, `${row.visits}`, `${row.visitors}`].forEach(value => { const td = document.createElement("td"); td.textContent = value; tr.append(td); });
+        [pageLabel(row.page), `${row.visits}`, `${row.visitors}`].forEach(value => { const td = document.createElement("td"); td.textContent = value; tr.append(td); });
         top.append(tr);
       });
       (data.active_pages || []).forEach(row => {
         const tr = document.createElement("tr");
-        [`${row.page}`, `${row.users}`].forEach(value => { const td = document.createElement("td"); td.textContent = value; tr.append(td); });
+        [pageLabel(row.page), `${row.users}`].forEach(value => { const td = document.createElement("td"); td.textContent = value; tr.append(td); });
         active.append(tr);
       });
       status("adminAnalyticsStatus", `Updated ${new Date().toLocaleTimeString()}`, "ok");
