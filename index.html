@@ -685,7 +685,14 @@ body.dark-theme{background:radial-gradient(ellipse 70% 50% at 15% 5%,rgba(99,102
       </button>
     </div>
   </section>
-  <div class="hub-footer"><strong>Made for the rhythm of student life.</strong><br>Useful tools, one easy-to-find place.</div>
+  <div class="hub-footer"><strong>Made for the rhythm of student life.</strong><br>Useful tools, one easy-to-find place.
+    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px">
+      <button class="btn btn-ghost btn-sm" onclick="backupData()">⬇ Backup my data</button>
+      <label class="btn btn-ghost btn-sm" style="cursor:pointer">⬆ Restore backup<input type="file" accept="application/json" style="display:none" onchange="restoreData(this)"></label>
+      <button class="btn btn-ghost btn-sm" onclick="shareSite()">🔗 Share with friends</button>
+    </div>
+    <div id="backupMsg" style="font-size:.75rem;color:var(--muted);margin-top:8px"></div>
+  </div>
 </section>
 
 <section id="cgpaView" class="view">
@@ -796,6 +803,18 @@ body.dark-theme{background:radial-gradient(ellipse 70% 50% at 15% 5%,rgba(99,102
   </div>
 
   <div class="block" style="margin-top:8px">
+    <div class="block-head"><div class="block-title">💰 Tuition Estimator</div><span class="cnt-badge">New</span></div>
+    <div style="padding:16px 20px">
+      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px">
+        <div><label style="display:block;font-size:.72rem;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">Credits This Semester</label><input class="inp" id="tuiCredits" type="number" min="0" step="0.5" placeholder="e.g. 12" oninput="calcTuition()"></div>
+        <div><label style="display:block;font-size:.72rem;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">Per-Credit Fee (BDT)</label><input class="inp" id="tuiRate" type="number" min="0" step="100" placeholder="e.g. 6500" oninput="calcTuition()"></div>
+        <div><label style="display:block;font-size:.72rem;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">Waiver / Scholarship %</label><input class="inp" id="tuiWaiver" type="number" min="0" max="100" step="1" value="0" oninput="calcTuition()"></div>
+      </div>
+      <div id="tuition-result" style="margin-top:14px"></div>
+    </div>
+  </div>
+
+  <div class="block" style="margin-top:8px">
     <div class="block-head"><div class="block-title">📊 UIU Grading Reference</div></div>
     <div style="overflow-x:auto;padding:0 4px 4px"><table class="grade-tbl"><thead><tr><th>Letter Grade</th><th>Grade Point</th><th>Marks (%)</th><th>Assessment</th></tr></thead><tbody id="grade-ref"></tbody></table></div>
   </div>
@@ -857,7 +876,15 @@ body.dark-theme{background:radial-gradient(ellipse 70% 50% at 15% 5%,rgba(99,102
               <button class="btn btn-primary" onclick="printCoverPage()">🖨️ Print / Save as PDF</button>
               <button class="btn btn-ghost" onclick="resetCover()">↺ Reset</button>
             </div>
-            <div style="font:700 .85rem Outfit;margin-top:16px">✍️ Word Counter</div><textarea id="wordText" class="inp" rows="4" placeholder="Paste your assignment text here..." style="width:100%;resize:vertical;margin-top:8px" oninput="countWords()"></textarea><div id="wordResult" style="font-size:.8rem;color:var(--muted);margin-top:8px">0 words · 0 characters · 0 min read</div><div style="font-size:.68rem;color:var(--muted);line-height:1.5;margin-top:11px">Tip: In the print window choose <b>Save as PDF</b>, paper size <b>A4</b>, and turn off browser headers/footers if they appear.</div>
+            <div style="font:700 .85rem Outfit;margin-top:16px">✍️ Word Counter</div><textarea id="wordText" class="inp" rows="4" placeholder="Paste your assignment text here..." style="width:100%;resize:vertical;margin-top:8px" oninput="countWords()"></textarea><div id="wordResult" style="font-size:.8rem;color:var(--muted);margin-top:8px">0 words · 0 characters · 0 min read</div>
+            <div style="font:700 .85rem Outfit;margin-top:16px">📚 Reference Generator (APA)</div>
+            <div style="display:grid;gap:8px;margin-top:8px">
+              <input id="citeAuthor" class="inp" placeholder="Author, e.g. Rahman, M." oninput="makeCitation()">
+              <div style="display:grid;grid-template-columns:90px 1fr;gap:8px"><input id="citeYear" class="inp" type="number" placeholder="Year" oninput="makeCitation()"><input id="citeTitle" class="inp" placeholder="Book / article title" oninput="makeCitation()"></div>
+              <input id="citeSource" class="inp" placeholder="Publisher / journal / website (optional)" oninput="makeCitation()">
+            </div>
+            <div id="citeResult" style="font-size:.82rem;margin-top:10px;line-height:1.6"></div>
+            <button class="btn btn-ghost btn-sm" style="margin-top:8px" onclick="copyCitation()">📋 Copy reference</button><div style="font-size:.68rem;color:var(--muted);line-height:1.5;margin-top:11px">Tip: In the print window choose <b>Save as PDF</b>, paper size <b>A4</b>, and turn off browser headers/footers if they appear.</div>
           </div>
         </div>
 
@@ -954,6 +981,30 @@ body.dark-theme{background:radial-gradient(ellipse 70% 50% at 15% 5%,rgba(99,102
             <button class="btn btn-ghost btn-sm" onclick="flashMove(-1)">← Prev</button>
             <span id="flashPos" style="font-size:.8rem;color:var(--muted);align-self:center">0 / 0</span>
             <button class="btn btn-ghost btn-sm" onclick="flashMove(1)">Next →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="reminder-grid" style="margin-top:14px">
+      <div class="block">
+        <div class="block-head"><div class="block-title">📖 Exam Study Planner</div><span class="cnt-badge">New</span></div>
+        <div style="padding:15px">
+          <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px">
+            <div><label style="display:block;font-size:.7rem;color:var(--muted);margin-bottom:5px">EXAM DATE</label><input id="studyDate" class="inp" type="date" oninput="planStudy()"></div>
+            <div><label style="display:block;font-size:.7rem;color:var(--muted);margin-bottom:5px">TOPICS / CHAPTERS</label><input id="studyTopics" class="inp" type="number" min="1" step="1" placeholder="e.g. 12" oninput="planStudy()"></div>
+            <div><label style="display:block;font-size:.7rem;color:var(--muted);margin-bottom:5px">HOURS / DAY</label><input id="studyHours" class="inp" type="number" min="0.5" step="0.5" value="3" oninput="planStudy()"></div>
+          </div>
+          <div id="studyPlanResult" style="margin-top:12px;font-size:.88rem;line-height:1.7"></div>
+        </div>
+      </div>
+      <div class="block">
+        <div class="block-head"><div class="block-title">📝 Quick Notes</div><span class="cnt-badge">Auto-save</span></div>
+        <div style="padding:15px">
+          <textarea id="quickNotes" class="inp" rows="6" placeholder="Class notes, ideas, todo — likhlei save hoye jabe..." style="width:100%;resize:vertical" oninput="saveNotes()"></textarea>
+          <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+            <button class="btn btn-ghost btn-sm" onclick="downloadNotes()">⬇ Download .txt</button>
+            <span id="notesMsg" style="font-size:.75rem;color:var(--muted);align-self:center"></span>
           </div>
         </div>
       </div>
@@ -1129,6 +1180,22 @@ body.dark-theme{background:radial-gradient(ellipse 70% 50% at 15% 5%,rgba(99,102
       </main>
     </div>
   </div>
+    <div class="block" style="max-width:1060px;margin:18px auto 0">
+      <div class="block-head"><div class="block-title">✏️ My Own Routine (manual)</div><span class="cnt-badge">Works anytime</span></div>
+      <div style="padding:15px">
+        <div style="font-size:.8rem;color:var(--muted);margin-bottom:10px">Official routine publish na holeo nijer class gula ekhane sajiye rakho — conflict hole warning dibe, ar save thakbe.</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px">
+          <input id="manCourse" class="inp" placeholder="Course, e.g. CSE 2123">
+          <select id="manDay" class="inp"><option>Saturday</option><option>Sunday</option><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option></select>
+          <input id="manStart" class="inp" type="time" value="09:00">
+          <input id="manEnd" class="inp" type="time" value="10:30">
+          <input id="manRoom" class="inp" placeholder="Room (optional)">
+          <button class="btn btn-primary btn-sm" onclick="addManualClass()">＋ Add class</button>
+        </div>
+        <div id="manualMsg" style="font-size:.8rem;margin-top:8px"></div>
+        <div id="manualRoutine" style="margin-top:12px"></div>
+      </div>
+    </div>
 </section>
 
 <section id="adminView" class="view">
@@ -2057,10 +2124,102 @@ function renderTodayStrip(){
   el.innerHTML=card("◎","My CGPA",cgpaLine,"cgpa")+card("◷","Next deadline",deadlineLine,"reminder")+card("🍅","Focus timer","25 min focus, 5 min break — Pomodoro","reminder")+card("🃏","Flashcards","Question | Answer likhe practice koro","reminder");
 }
 
+
+/* ===== Batch 4: tuition, citation, study planner, notes, manual routine, backup/share ===== */
+function calcTuition(){
+  const out=document.getElementById("tuition-result");if(!out)return;
+  const cr=parseFloat(document.getElementById("tuiCredits")?.value),rate=parseFloat(document.getElementById("tuiRate")?.value),wv=parseFloat(document.getElementById("tuiWaiver")?.value)||0;
+  if(!Number.isFinite(cr)||!Number.isFinite(rate)||cr<0||rate<0){out.innerHTML='<div style="font-size:.82rem;color:var(--muted)">Credits ar per-credit fee dile semester tuition estimate dekhabe. Fee ta nijer department onujayi boshao.</div>';return;}
+  const gross=cr*rate,discount=gross*Math.min(100,Math.max(0,wv))/100,net=gross-discount;
+  const fmt=n=>"BDT "+Math.round(n).toLocaleString("en-IN");
+  out.innerHTML=`<div class="result-card" style="padding:20px 16px;margin-bottom:0"><div class="cgpa-num" style="font-size:clamp(1.9rem,6vw,2.8rem)">${fmt(net)}</div><div style="font-size:.85rem;color:var(--muted);margin-top:6px">${cr} credits × ${fmt(rate)} = ${fmt(gross)}${discount?` − waiver ${fmt(discount)}`:""} · monthly (4 kisti) ≈ ${fmt(net/4)}</div></div>`;
+}
+function makeCitation(){
+  const a=document.getElementById("citeAuthor")?.value.trim(),y=document.getElementById("citeYear")?.value.trim(),t=document.getElementById("citeTitle")?.value.trim(),src=document.getElementById("citeSource")?.value.trim();
+  const out=document.getElementById("citeResult");if(!out)return;
+  if(!a&&!t){out.textContent="Author ar title dile APA reference baniye dibe.";out.style.color="var(--muted)";return;}
+  out.style.color="var(--text)";
+  out.textContent=`${a||"Author"} (${y||"n.d."}). ${t||"Title"}.${src?" "+src+".":""}`;
+}
+function copyCitation(){
+  const text=document.getElementById("citeResult")?.textContent||"";
+  if(text&&navigator.clipboard)navigator.clipboard.writeText(text).catch(()=>{});
+}
+function planStudy(){
+  const out=document.getElementById("studyPlanResult");if(!out)return;
+  const dateVal=document.getElementById("studyDate")?.value,topics=parseFloat(document.getElementById("studyTopics")?.value),hours=parseFloat(document.getElementById("studyHours")?.value);
+  if(!dateVal||!Number.isFinite(topics)||topics<=0){out.innerHTML='<span style="color:var(--muted)">Exam date ar topic songkhya dile protidin koto porba plan baniye dibe.</span>';return;}
+  const days=Math.ceil((new Date(dateVal+"T23:59:59")-Date.now())/86400000);
+  if(days<=0){out.innerHTML="⚠️ Exam date periye geche — notun date dao.";return;}
+  const studyDays=Math.max(1,days-1),perDay=topics/studyDays,h=Number.isFinite(hours)&&hours>0?hours:3;
+  out.innerHTML=`📅 Exam baki <strong>${days} din</strong> · shesh din revision-er jonno rekhe <strong>${studyDays} din</strong> pora<br>📖 Protidin <strong>${perDay.toFixed(1)} topic</strong> · protidin ${h} ghonta = mot <strong>${(studyDays*h).toFixed(0)} ghonta</strong> study<br>🍅 Mane protidin pray <strong>${Math.round(h*60/25)} Pomodoro</strong> session.`;
+}
+function saveNotes(){
+  try{localStorage.setItem("uiuQuickNotes",document.getElementById("quickNotes")?.value||"");}catch(e){}
+  const m=document.getElementById("notesMsg");if(m)m.textContent="✓ Saved";
+}
+function downloadNotes(){
+  const text=document.getElementById("quickNotes")?.value||"";
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:"text/plain"}));a.download="uiu-notes.txt";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+/* Manual routine */
+let manualClasses=[];
+try{manualClasses=JSON.parse(localStorage.getItem("uiuManualRoutine")||"[]");if(!Array.isArray(manualClasses))manualClasses=[];}catch(e){manualClasses=[]}
+const MAN_DAYS=["Saturday","Sunday","Monday","Tuesday","Wednesday","Thursday","Friday"];
+function renderManualRoutine(){
+  const el=document.getElementById("manualRoutine");if(!el)return;
+  if(!manualClasses.length){el.innerHTML='<div style="font-size:.85rem;color:var(--muted)">Ekhono kono class add koro nai.</div>';return;}
+  el.innerHTML=MAN_DAYS.map(day=>{
+    const items=manualClasses.map((c,i)=>({...c,i})).filter(c=>c.day===day).sort((x,y)=>x.start.localeCompare(y.start));
+    if(!items.length)return"";
+    return `<div style="margin-bottom:12px"><div style="font:700 .85rem Outfit;margin-bottom:6px">${day}</div>`+
+      items.map(c=>`<div style="display:flex;gap:10px;align-items:center;padding:8px 12px;border:1px solid var(--border);border-radius:10px;margin-bottom:6px;flex-wrap:wrap"><strong>${esc(c.course)}</strong><span style="color:var(--muted);font-size:.85rem">${c.start} – ${c.end}${c.room?" · Room "+esc(c.room):""}</span><button class="btn btn-ghost btn-sm" style="margin-left:auto" onclick="removeManualClass(${c.i})">✕</button></div>`).join("")+"</div>";
+  }).join("");
+}
+function addManualClass(){
+  const course=document.getElementById("manCourse")?.value.trim(),day=document.getElementById("manDay")?.value,start=document.getElementById("manStart")?.value,end=document.getElementById("manEnd")?.value,room=document.getElementById("manRoom")?.value.trim();
+  const msg=document.getElementById("manualMsg");
+  if(!course||!start||!end||end<=start){if(msg)msg.innerHTML='<span style="color:#f87171">Course naam ar thik time dao (end obossoi start-er pore).</span>';return;}
+  const clash=manualClasses.find(c=>c.day===day&&start<c.end&&c.start<end);
+  manualClasses.push({course:course.slice(0,60),day,start,end,room:(room||"").slice(0,30)});
+  try{localStorage.setItem("uiuManualRoutine",JSON.stringify(manualClasses));}catch(e){}
+  if(msg)msg.innerHTML=clash?`<span style="color:#fbbf24">⚠️ Conflict! ${esc(clash.course)} (${clash.start}–${clash.end}) er sathe somoy mile jacche — tobuo add korechi, check kore nio.</span>`:'<span style="color:#34d399">✓ Class added</span>';
+  renderManualRoutine();
+}
+function removeManualClass(i){
+  manualClasses.splice(i,1);
+  try{localStorage.setItem("uiuManualRoutine",JSON.stringify(manualClasses));}catch(e){}
+  renderManualRoutine();
+}
+/* Backup / restore / share */
+const BACKUP_KEYS=["uiuCgpaDraftV1","uiuSemesterHistory","uiuDeadlineReminders","uiuCoverDraftV1","uiuFlashcards","uiuQuickNotes","uiuManualRoutine","uiuPomoSessions","uiuTheme"];
+function backupData(){
+  const data={app:"UIU Academic Toolkit",version:1,exportedAt:new Date().toISOString(),items:{}};
+  BACKUP_KEYS.forEach(k=>{const v=localStorage.getItem(k);if(v!==null)data.items[k]=v;});
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));a.download="uiu-toolkit-backup.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  const m=document.getElementById("backupMsg");if(m)m.textContent="✓ Backup download hoyeche — onno phone/browser-e Restore diye ferot ana jabe.";
+}
+function restoreData(input){
+  const file=input.files&&input.files[0];if(!file)return;
+  file.text().then(text=>{
+    const data=JSON.parse(text);
+    if(!data||typeof data.items!=="object")throw new Error("bad file");
+    let n=0;BACKUP_KEYS.forEach(k=>{if(typeof data.items[k]==="string"){localStorage.setItem(k,data.items[k]);n++;}});
+    const m=document.getElementById("backupMsg");if(m)m.textContent=`✓ ${n} jinish restore hoyeche — page reload hocche...`;
+    setTimeout(()=>location.reload(),900);
+  }).catch(()=>{const m=document.getElementById("backupMsg");if(m)m.textContent="⚠️ File ta backup file na — uiu-toolkit-backup.json dao.";});
+  input.value="";
+}
+function shareSite(){
+  const url="https://mainuddinshakib05-png.github.io/cgpa/",text="UIU Academic Toolkit — CGPA, cover page, routine, reminders, focus timer: "+url;
+  if(navigator.share){navigator.share({title:"UIU Academic Toolkit",text,url}).catch(()=>{});}
+  else if(navigator.clipboard){navigator.clipboard.writeText(text).then(()=>{const m=document.getElementById("backupMsg");if(m)m.textContent="✓ Link copy hoyeche — bondhuder pathiye dao.";}).catch(()=>{});}
+}
+
 document.getElementById("grade-ref").innerHTML=GRADES.map(g=>`<tr><td><strong>${g.l}</strong></td><td><span class="gp-pill" style="background:${col(g.gp)}1a;color:${col(g.gp)}">${g.gp.toFixed(2)}</span></td><td>${g.lo} – ${g.hi}</td><td style="color:${col(g.gp)}">${g.label}</td></tr>`).join("");
 if(!restoreCgpaDraft()){addRegCourse();addRegCourse();addRegCourse();renderRet();}
 cgpaDraftReady=true;
-showInputWarnings();calcMarksGrade();calcAttendance();calcFinalNeeded();calcTargetPlan();renderHistory();restoreCoverDraft();updateCover();pomoDraw();flashDraw();renderTodayStrip();
+showInputWarnings();calcMarksGrade();calcAttendance();calcFinalNeeded();calcTargetPlan();renderHistory();restoreCoverDraft();updateCover();pomoDraw();flashDraw();renderTodayStrip();calcTuition();makeCitation();planStudy();renderManualRoutine();{const q=document.getElementById("quickNotes");if(q)q.value=localStorage.getItem("uiuQuickNotes")||"";}
 
 /* Initial cover preview */
 try{updateCover();}catch(err){console.error("Cover initialization error:",err);}

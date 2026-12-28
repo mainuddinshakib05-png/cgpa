@@ -8,20 +8,23 @@ Student tools for United International University (UIU), live at
 - **CGPA Calculator** — semester CGPA, retakes, upgraded overall CGPA,
   target-CGPA / graduation planner, semester history with trend chart,
   a Marks → Grade predictor, an Attendance Calculator, a Final Exam
-  Marks Needed planner, and paste-a-course-list import. Entries auto-save
+  Marks Needed planner, a Tuition Estimator, and paste-a-course-list import. Entries auto-save
   on your own device.
 - **Assignment Cover Generator** — Assignment / Lab Report / Project
   Report / Internship Report / Term Paper, normal and attractive styles,
-  auto-saved details, word counter, print or save as PDF (A4).
+  auto-saved details, word counter, APA reference generator, print or save as PDF (A4).
 - **Smart Class Routine Planner** — pick courses and preferred faculty,
-  get conflict-free routine options. The semester routine is published
+  get conflict-free routine options, or build your own weekly routine
+  manually with conflict warnings. The semester routine is published
   by the admin (see `SETUP.md`).
 - **Exam & Assignment Reminders** — deadline reminders with countdowns
-  and custom notification times, a Pomodoro focus timer, and flashcards,
+  and custom notification times, a Pomodoro focus timer, flashcards,
+  an exam study planner, and auto-saved quick notes,
   stored in your browser.
 - **Game Zone** — 10 mini-games for a quick study break.
 
-The site is also installable (PWA) and keeps a cached copy for offline
+Your data can be backed up to a file and restored on another device
+from the home page. The site is also installable (PWA) and keeps a cached copy for offline
 use; online it always loads the newest version first.
 
 ## Notes
