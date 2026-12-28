@@ -627,7 +627,7 @@ body.dark-theme{background:radial-gradient(ellipse 70% 50% at 15% 5%,rgba(99,102
     <div class="tool-grid">
       <button class="tool-card" type="button" onclick="showView('cgpa')">
         <span class="tool-icon" aria-hidden="true">◎</span>
-        <span class="tool-card-copy"><strong>CGPA Calculator</strong><span>Calculate semester grades, retakes, and your projected CGPA.</span></span>
+        <span class="tool-card-copy"><strong>CGPA Calculator</strong><span>Semester grades, retakes, target planning, and marks-to-grade — auto-saved on your device.</span></span>
         <span class="tool-card-arrow" aria-hidden="true">↗</span>
       </button>
       <button class="tool-card" type="button" onclick="showView('cover')">
@@ -666,10 +666,10 @@ body.dark-theme{background:radial-gradient(ellipse 70% 50% at 15% 5%,rgba(99,102
     <div class="block-head"><div class="block-title">📚 Previous Academic Record</div><span class="cnt-badge">Before This Semester</span></div>
     <div style="padding:16px 20px">
       <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px">
-        <div><label style="display:block;font-size:.72rem;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">Completed Credits</label><input class="inp" id="prevCredits" type="number" min="0" step="0.5" value="0" placeholder="e.g. 90" oninput="showInputWarnings();updateCgpaLock()"></div>
-        <div><label style="display:block;font-size:.72rem;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">Current CGPA</label><input class="inp" id="prevCgpa" type="number" min="0" max="5" step="0.01" value="0" placeholder="e.g. 3.25" oninput="showInputWarnings();updateCgpaLock()"></div>
+        <div><label style="display:block;font-size:.72rem;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">Completed Credits</label><input class="inp" id="prevCredits" type="number" min="0" step="0.5" placeholder="e.g. 90" oninput="showInputWarnings();updateCgpaLock();saveCgpaDraft()"></div>
+        <div><label style="display:block;font-size:.72rem;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">Current CGPA</label><input class="inp" id="prevCgpa" type="number" min="0" max="4" step="0.01" placeholder="e.g. 3.25" oninput="showInputWarnings();updateCgpaLock();saveCgpaDraft()"></div>
       </div>
-      <div style="margin-top:10px;font-size:.75rem;color:var(--muted)">Enter your CGPA and completed credits <strong>before this semester</strong>. Retake courses will adjust this CGPA automatically.</div>
+      <div style="margin-top:10px;font-size:.75rem;color:var(--muted)">Enter your CGPA and completed credits <strong>before this semester</strong>. First semester? Leave both blank. Retake courses will adjust this CGPA automatically.</div>
       <div id="cgpa-lock-warning" class="warning-box" style="margin-top:12px"></div>
     </div>
   </div>
@@ -689,16 +689,16 @@ body.dark-theme{background:radial-gradient(ellipse 70% 50% at 15% 5%,rgba(99,102
     <button class="add-row" onclick="addRetCourse()">＋ Add retake course</button>
   </div>
 
-  <div class="calc-wrap"><button class="btn btn-primary" style="padding:14px 46px;font-size:1rem;" onclick="calculate()">✨ Calculate Final CGPA</button></div>
+  <div class="calc-wrap"><button class="btn btn-primary" style="padding:14px 46px;font-size:1rem;" onclick="calculate()">✨ Calculate Final CGPA</button> <button class="btn btn-ghost" style="padding:13px 22px;font-size:.92rem;" onclick="resetCgpaCalculator()">↺ Reset</button><div style="margin-top:10px;font-size:.75rem;color:var(--muted)">💾 Your entries auto-save on this device — refresh the page and they will still be here.</div></div>
   <div id="result-area"></div>
 
   <div class="block" style="margin-top:8px">
     <div class="block-head"><div class="block-title">🎯 Target CGPA &amp; Graduation Planner</div></div>
     <div style="padding:16px 20px">
       <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px">
-        <div><label style="display:block;font-size:.72rem;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">Target CGPA</label><input class="inp" id="targetCgpa" type="number" min="0" max="4" step="0.01" placeholder="e.g. 3.50" oninput="calcTargetPlan()"></div>
-        <div><label style="display:block;font-size:.72rem;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">Total Credits Required (Degree)</label><input class="inp" id="totalCreditsReq" type="number" min="0" step="0.5" placeholder="e.g. 136" oninput="calcTargetPlan()"></div>
-        <div><label style="display:block;font-size:.72rem;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">Next Semester Planned Credits</label><input class="inp" id="nextSemCredits" type="number" min="0" step="0.5" value="11" placeholder="e.g. 11" oninput="calcTargetPlan()"></div>
+        <div><label style="display:block;font-size:.72rem;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">Target CGPA</label><input class="inp" id="targetCgpa" type="number" min="0" max="4" step="0.01" placeholder="e.g. 3.50" oninput="calcTargetPlan();saveCgpaDraft()"></div>
+        <div><label style="display:block;font-size:.72rem;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">Total Credits Required (Degree)</label><input class="inp" id="totalCreditsReq" type="number" min="0" step="0.5" placeholder="e.g. 136" oninput="calcTargetPlan();saveCgpaDraft()"></div>
+        <div><label style="display:block;font-size:.72rem;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">Next Semester Planned Credits</label><input class="inp" id="nextSemCredits" type="number" min="0" step="0.5" value="11" placeholder="e.g. 11" oninput="calcTargetPlan();saveCgpaDraft()"></div>
       </div>
       <div style="margin-top:10px;font-size:.75rem;color:var(--muted)">Uses your last <strong>Calculated</strong> CGPA &amp; credits if available, otherwise your <strong>Previous Academic Record</strong> above.</div>
       <div id="target-plan-result" style="margin-top:14px"></div>
@@ -713,6 +713,18 @@ body.dark-theme{background:radial-gradient(ellipse 70% 50% at 15% 5%,rgba(99,102
         <button class="btn btn-primary btn-sm" style="height:35px" onclick="saveSemesterToHistory()">💾 Save Current Result</button>
       </div>
       <div id="history-area" style="margin-top:14px"></div>
+    </div>
+  </div>
+
+
+  <div class="block" style="margin-top:8px">
+    <div class="block-head"><div class="block-title">🎯 Marks → Grade Predictor</div><span class="cnt-badge">New</span></div>
+    <div style="padding:16px 20px">
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px">
+        <div><label style="display:block;font-size:.72rem;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">Marks You Got / Expect</label><input class="inp" id="marksObtained" type="number" min="0" step="0.5" placeholder="e.g. 84" oninput="calcMarksGrade()"></div>
+        <div><label style="display:block;font-size:.72rem;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">Total Marks</label><input class="inp" id="marksTotal" type="number" min="1" step="1" value="100" placeholder="e.g. 100" oninput="calcMarksGrade()"></div>
+      </div>
+      <div id="marks-grade-result" style="margin-top:14px"></div>
     </div>
   </div>
 
@@ -1115,9 +1127,8 @@ function showView(view){
   window.currentAppView=view;
   window.scrollTo({top:0,behavior:"smooth"});
   if(view==="cover")updateCover();
-  if(view==="routine")void trackSiteActivity("routine",true);
-  else if(view!=="admin")void trackSiteActivity(view,true);
-  if(view==="admin")void refreshAdminAccess();
+  if(typeof trackSiteActivity==="function"){if(view==="routine")void trackSiteActivity("routine",true);else if(view!=="admin")void trackSiteActivity(view,true);}
+  if(view==="admin"&&typeof refreshAdminAccess==="function")void refreshAdminAccess();
 }
 function toggleTheme(){
   const isDark=document.body.classList.toggle("dark-theme");
@@ -1252,10 +1263,10 @@ function escapeHTML(s){
 }
 function resetCover(){
   const defaults={
-    fAssign:"01",fDept:"CSE",fCourse:"SPL",fCode:"CSE 111",
-    fSection:"A",fSemester:"Spring 2026",fDate:"",fIssue:"Submitted for evaluation",
-    fStudent:"Your Name",fId:"0112410326",fStudentSection:"A",fStudentDept:"CSE",fBatch:"",fEmail:"",
-    fFaculty:"Faculty Name",fDesignation:"Assistant Professor",fFacultyDept:"Department of CSE",fFacultyEmail:"",
+    fAssign:"01",fDept:"CSE",fCourse:"",fCode:"",
+    fSection:"",fSemester:"",fDate:"",fIssue:"Submitted for evaluation",
+    fStudent:"",fId:"",fStudentSection:"",fStudentDept:"CSE",fBatch:"",fEmail:"",
+    fFaculty:"",fDesignation:"",fFacultyDept:"Department of CSE",fFacultyEmail:"",
     fCustom1Label:"",fCustom1:"",fCustom2Label:"",fCustom2:"",fNote:""
   };
   Object.entries(defaults).forEach(([id,v])=>{const el=document.getElementById(id);if(el)el.value=v;});
@@ -1285,6 +1296,77 @@ const esc=s=>(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&g
 const gOpt=sel=>GRADES.map(g=>`<option value="${g.l}"${g.l===sel?" selected":""}>${g.l} (${g.gp.toFixed(2)})</option>`).join("");
 let regRows=[],retRows=[],uid=0;
 
+/* ===== CGPA draft auto-save (this device only) ===== */
+let cgpaDraftReady=false;
+function saveCgpaDraft(){
+  if(!cgpaDraftReady)return;
+  try{
+    syncReg();syncRet();
+    const get=id=>document.getElementById(id)?.value??"";
+    localStorage.setItem("uiuCgpaDraftV1",JSON.stringify({
+      prevCredits:get("prevCredits"),prevCgpa:get("prevCgpa"),
+      regRows:regRows.map(r=>({name:r.name,credit:r.credit,grade:r.grade})),
+      retRows:retRows.map(r=>({name:r.name,credit:r.credit,oldGrade:r.oldGrade,newGrade:r.newGrade})),
+      targetCgpa:get("targetCgpa"),totalCreditsReq:get("totalCreditsReq"),nextSemCredits:get("nextSemCredits")
+    }));
+  }catch(e){}
+}
+function restoreCgpaDraft(){
+  try{
+    const d=JSON.parse(localStorage.getItem("uiuCgpaDraftV1")||"null");
+    if(!d||typeof d!=="object")return false;
+    const set=(id,v)=>{const el=document.getElementById(id);if(el&&v!==undefined&&v!==null)el.value=v;};
+    set("prevCredits",d.prevCredits);set("prevCgpa",d.prevCgpa);
+    set("targetCgpa",d.targetCgpa);set("totalCreditsReq",d.totalCreditsReq);set("nextSemCredits",d.nextSemCredits);
+    const okGrade=g=>GRADES.some(x=>x.l===g)?g:"A";
+    const okCredit=(c,max)=>{const n=parseFloat(c);return Number.isFinite(n)&&n>0&&n<=max?n:3;};
+    regRows=(Array.isArray(d.regRows)?d.regRows:[]).slice(0,40).map(r=>({id:"r"+(++uid),name:String(r?.name||"").slice(0,80),credit:okCredit(r?.credit,3),grade:okGrade(r?.grade)}));
+    retRows=(Array.isArray(d.retRows)?d.retRows:[]).slice(0,40).map(r=>({id:"t"+(++uid),name:String(r?.name||"").slice(0,80),credit:okCredit(r?.credit,6),oldGrade:okGrade(r?.oldGrade),newGrade:okGrade(r?.newGrade)}));
+    if(!regRows.length&&!retRows.length){regRows=[{id:"r"+(++uid),name:"",credit:3,grade:"A"},{id:"r"+(++uid),name:"",credit:3,grade:"A"},{id:"r"+(++uid),name:"",credit:3,grade:"A"}];}
+    renderReg();renderRet();
+    return true;
+  }catch(e){return false;}
+}
+function resetCgpaCalculator(){
+  if(!confirm("Reset the CGPA calculator? Your saved entries on this device will be cleared."))return;
+  try{localStorage.removeItem("uiuCgpaDraftV1");}catch(e){}
+  ["prevCredits","prevCgpa","targetCgpa","totalCreditsReq"].forEach(id=>{const el=document.getElementById(id);if(el)el.value="";});
+  const next=document.getElementById("nextSemCredits");if(next)next.value="11";
+  regRows=[];retRows=[];
+  addRegCourse();addRegCourse();addRegCourse();renderRet();
+  showInputWarnings();clearResult();
+}
+function copyCgpaSummary(){
+  if(!lastCalc)return;
+  const text=`UIU CGPA Summary\nThis semester: ${lastCalc.semesterCgpa.toFixed(2)} (${lastCalc.semesterCredits.toFixed(1)} credits)\nUpgraded overall CGPA: ${lastCalc.upgradedCgpa.toFixed(2)} (${lastCalc.upgradedCredits.toFixed(1)} total credits)${lastCalc.retakes?`\nRetakes: ${lastCalc.retakes}`:""}`;
+  const btn=document.getElementById("copyCgpaBtn");
+  const done=()=>{if(btn){btn.textContent="✓ Copied!";setTimeout(()=>btn.textContent="📋 Copy Summary",1800);}};
+  if(navigator.clipboard?.writeText){navigator.clipboard.writeText(text).then(done).catch(()=>prompt("Copy your CGPA summary:",text));}
+  else prompt("Copy your CGPA summary:",text);
+}
+function calcMarksGrade(){
+  const out=document.getElementById("marks-grade-result");if(!out)return;
+  const got=parseFloat(document.getElementById("marksObtained")?.value);
+  const total=parseFloat(document.getElementById("marksTotal")?.value);
+  if(!Number.isFinite(got)||!Number.isFinite(total)||total<=0){
+    out.innerHTML='<div style="font-size:.82rem;color:var(--muted)">Enter your marks to see your letter grade, grade point, and how many more marks you need for the next grade.</div>';return;
+  }
+  if(got<0||got>total){
+    out.innerHTML='<div class="warning-box" style="display:block">⚠️ Marks must be between 0 and the total marks.</div>';return;
+  }
+  const pct=got/total*100;
+  const idx=GRADES.findIndex(g=>pct>=g.lo);
+  const grade=GRADES[idx<0?GRADES.length-1:idx];
+  let nextLine="🏆 Top grade — nothing above this!";
+  if(idx>0){
+    const next=GRADES[idx-1];
+    const need=Math.max(0,Math.ceil(next.lo/100*total-got));
+    nextLine=`📈 <strong>${need}</strong> more mark${need===1?"":"s"} (${next.lo}%) to reach <strong>${next.l}</strong> (${next.gp.toFixed(2)})`;
+  }
+  out.innerHTML=`<div class="result-card" style="padding:22px 18px;margin-bottom:0"><div class="cgpa-lbl">${pct.toFixed(1)}% · ${grade.label}</div><div class="cgpa-num" style="font-size:clamp(2.4rem,7vw,3.4rem)">${grade.l}</div><div class="cgpa-tag" style="color:${col(grade.gp)}">Grade Point ${grade.gp.toFixed(2)}</div><div style="font-size:.85rem;color:var(--muted)">${nextLine}</div></div>`;
+}
+
+
 function addRegCourse(){const id="r"+(++uid);regRows.push({id,name:"",credit:3,grade:"A"});renderReg();clearResult()}
 function delReg(id){regRows=regRows.filter(r=>r.id!==id);renderReg();clearResult()}
 function syncReg(){regRows.forEach(r=>{const n=document.getElementById("rn"+r.id),c=document.getElementById("rc"+r.id),g=document.getElementById("rg"+r.id);if(n)r.name=n.value;if(c)r.credit=parseFloat(c.value)||0;if(g)r.grade=g.value})}
@@ -1302,6 +1384,15 @@ function hasCompleteAcademicRecord(){
  const credits=parseFloat(document.getElementById("prevCredits")?.value);
  const cgpa=parseFloat(document.getElementById("prevCgpa")?.value);
  return Number.isFinite(credits) && credits>0 && Number.isFinite(cgpa) && cgpa>=0 && cgpa<=4;
+}
+function previousRecordState(){
+ const creditsRaw=(document.getElementById("prevCredits")?.value||"").trim();
+ const cgpaRaw=(document.getElementById("prevCgpa")?.value||"").trim();
+ const credits=parseFloat(creditsRaw),cgpa=parseFloat(cgpaRaw);
+ const invalid=(creditsRaw!==""&&(!Number.isFinite(credits)||credits<0))||(cgpaRaw!==""&&(!Number.isFinite(cgpa)||cgpa<0||cgpa>4));
+ const firstSemester=!invalid&&((creditsRaw===""&&cgpaRaw==="")||(credits===0&&cgpa===0));
+ const complete=hasCompleteAcademicRecord();
+ return {creditsRaw,cgpaRaw,credits,cgpa,invalid,firstSemester,complete,partial:!invalid&&!firstSemester&&!complete};
 }
 function addRetCourse(){
  if(!hasCompleteAcademicRecord()){
@@ -1328,48 +1419,57 @@ function retOldGrade(id,v){const r=retRows.find(x=>x.id===id);if(r)r.oldGrade=v;
 function retNewGrade(id,v){const r=retRows.find(x=>x.id===id);if(!r)return;r.newGrade=v;const ngp=gpOf(v),el=document.getElementById("tgp"+id);if(el){el.textContent=ngp.toFixed(2);el.style.color=col(ngp)}clearResult()}
 
 function updateCgpaLock(){
- const cgpaEl=document.getElementById("prevCgpa"),value=parseFloat(cgpaEl?.value),cgpaInvalid=Number.isFinite(value)&&value>4;
- const recordComplete=hasCompleteAcademicRecord();
+ const state=previousRecordState();
  const warning=document.getElementById("cgpa-lock-warning");
  if(warning){
-   if(cgpaInvalid){
-     warning.innerHTML="⚠️ Previous CGPA is above 4.00. CGPA calculation is stopped, and the course/retake information cannot be entered.";
+   if(state.invalid){
+     warning.innerHTML="⚠️ Completed Credits cannot be negative and Current CGPA must be between 0.00 and 4.00. Calculation is stopped until this is fixed.";
      warning.style.display="block";
-   }else if(!recordComplete){
-     warning.innerHTML="⚠️ Complete your Previous Academic Record (Completed Credits + Current CGPA) before adding any retake course.";
+   }else if(state.partial){
+     warning.innerHTML="⚠️ Previous Academic Record is incomplete — enter both Completed Credits and Current CGPA, or leave both blank if this is your first semester.";
      warning.style.display="block";
    }else{
      warning.innerHTML="";warning.style.display="none";
    }
  }
- // A CGPA above 4 locks the whole calculator. An incomplete previous record
- // only locks the retake section, because regular new courses can still be added.
- document.querySelectorAll('#reg-body input,#reg-body select,#reg-body button,button[onclick="addRegCourse()"],button[onclick="calculate()"]')
-   .forEach(el=>{el.disabled=cgpaInvalid});
+ // An invalid previous record locks the whole calculator. A first-semester or
+ // incomplete record only locks retakes, because regular courses still work.
+ document.querySelectorAll('#reg-body input,#reg-body select,#reg-body button,button[onclick="calculate()"]')
+   .forEach(el=>{el.disabled=state.invalid});
+ document.querySelectorAll('button[onclick="addRegCourse()"]')
+   .forEach(el=>{el.disabled=state.invalid});
  document.querySelectorAll('#ret-body input,#ret-body select,#ret-body button,button[onclick="addRetCourse()"]')
-   .forEach(el=>{el.disabled=cgpaInvalid || !recordComplete});
+   .forEach(el=>{el.disabled=state.invalid || !state.complete});
  document.querySelectorAll('.add-row').forEach(el=>{
    const isRetake=el.getAttribute('onclick')==='addRetCourse()';
-   const disabled=cgpaInvalid || (isRetake && !recordComplete);
+   const disabled=state.invalid || (isRetake && !state.complete);
    el.disabled=disabled;el.style.pointerEvents=disabled?"none":"";el.style.opacity=disabled?".45":"";
  });
- return cgpaInvalid
+ return state.invalid
 }
 function showInputWarnings(){
- const locked=updateCgpaLock(),warnings=[],prevCgpaEl=document.getElementById("prevCgpa"),prevCgpa=parseFloat(prevCgpaEl?.value);
- const prevCredits=parseFloat(document.getElementById("prevCredits")?.value);
- if(Number.isFinite(prevCgpa)&&prevCgpa>4)warnings.push("⚠️ CGPA cannot be greater than 4.00. Please enter a value from 0.00 to 4.00.");
- if(!hasCompleteAcademicRecord())warnings.push("⚠️ Previous Academic Record is incomplete. Enter Completed Credits and Current CGPA before adding retake courses.");
+ const state=previousRecordState(),warnings=[];
+ updateCgpaLock();
+ if(state.invalid)warnings.push("⚠️ Completed Credits cannot be negative and Current CGPA must be between 0.00 and 4.00.");
+ else if(state.partial)warnings.push("⚠️ Previous Academic Record is incomplete. Enter both Completed Credits and Current CGPA — or leave both blank for your first semester.");
  regRows.forEach((r,i)=>{
    const c=parseFloat(r.credit);
-   if(!Number.isFinite(c)||c<0)warnings.push(`⚠️ Regular Course ${i+1}: course credit must be between 0.00 and 3.00.`);
-   else if(c>3)warnings.push(`⚠️ Regular Course ${i+1}: maximum credit for one regular course is 3.00. Calculation is blocked until you change it to 3.00 or below.`);
+   if(!Number.isFinite(c)||c<=0||c>3)warnings.push(`⚠️ Regular Course ${i+1}: course credit must be more than 0 and at most 3.00. Calculation is blocked until it is fixed.`);
  });
- retRows.forEach((r,i)=>{const c=parseFloat(r.credit);if(Number.isFinite(c)&&c<3)warnings.push(`⚠️ Retake Course ${i+1}: course credit should be at least 3.00.`)});
+ retRows.forEach((r,i)=>{
+   const c=parseFloat(r.credit);
+   if(!Number.isFinite(c)||c<=0||c>6)warnings.push(`⚠️ Retake Course ${i+1}: course credit must be more than 0 and at most 6.00.`);
+ });
+ if(retRows.length&&state.complete){
+   const retakeCredits=retRows.reduce((sum,r)=>sum+(parseFloat(r.credit)||0),0);
+   if(retakeCredits>state.credits)warnings.push(`⚠️ Retake credits (${retakeCredits.toFixed(1)}) cannot be more than your completed credits (${state.credits.toFixed(1)}).`);
+ }
  const box=document.getElementById("credit-warning");if(box){if(warnings.length){box.innerHTML=warnings.join("<br>");box.style.display="block"}else{box.innerHTML="";box.style.display="none"}}return warnings
 }
 function calculate(){
- syncReg();syncRet();const inputWarnings=showInputWarnings();if(updateCgpaLock()){clearResult();return}
+ syncReg();syncRet();const inputWarnings=showInputWarnings();if(updateCgpaLock()){return}
+ const prevState=previousRecordState();
+ if(prevState.partial){const box=document.getElementById("credit-warning");if(box){box.innerHTML="⚠️ Cannot calculate: complete the Previous Academic Record (both Completed Credits and Current CGPA), or leave both blank if this is your first semester.";box.style.display="block"}return;}
  if(regRows.length+retRows.length===0){alert("Please add at least one course.");return}
  // Retakes require a complete previous academic record.
  if(retRows.length>0 && !hasCompleteAcademicRecord()){
@@ -1378,29 +1478,35 @@ function calculate(){
    return;
  }
  // Every regular course can be 0–3 credits; anything above 3 is blocked.
- const invalidRegular=regRows.findIndex(r=>!Number.isFinite(parseFloat(r.credit)) || parseFloat(r.credit)<0 || parseFloat(r.credit)>3);
+ const invalidRegular=regRows.findIndex(r=>!Number.isFinite(parseFloat(r.credit)) || parseFloat(r.credit)<=0 || parseFloat(r.credit)>3);
  if(invalidRegular!==-1){
    const box=document.getElementById("credit-warning");
-   if(box){box.innerHTML=`⚠️ Cannot calculate: Regular Course ${invalidRegular+1} has ${parseFloat(regRows[invalidRegular].credit)||0} credits. Maximum allowed for one regular course is 3.00.`;box.style.display="block"}
+   if(box){box.innerHTML=`⚠️ Cannot calculate: Regular Course ${invalidRegular+1} has ${parseFloat(regRows[invalidRegular].credit)||0} credits. One regular course must be more than 0 and at most 3.00 credits.`;box.style.display="block"}
+   return;
+ }
+ const invalidRetake=retRows.findIndex(r=>!Number.isFinite(parseFloat(r.credit)) || parseFloat(r.credit)<=0 || parseFloat(r.credit)>6);
+ if(invalidRetake!==-1){
+   const box=document.getElementById("credit-warning");
+   if(box){box.innerHTML=`⚠️ Cannot calculate: Retake Course ${invalidRetake+1} credit must be more than 0 and at most 6.00.`;box.style.display="block"}
    return;
  }
  const prevCredits=Math.max(0,parseFloat(document.getElementById("prevCredits").value)||0),prevCgpaRaw=parseFloat(document.getElementById("prevCgpa").value),prevCgpa=Number.isFinite(prevCgpaRaw)?Math.max(0,prevCgpaRaw):0;
- let semesterPoints=0,semesterCredits=0,retakeAdjustment=0,rows=[];
- regRows.forEach(r=>{const gp=gpOf(r.grade);semesterPoints+=gp*r.credit;semesterCredits+=r.credit;rows.push({name:r.name||"Unnamed Course",credit:r.credit,oldGrade:null,grade:r.grade,gp,isRetake:false})});
+ let semesterPoints=0,semesterCredits=0,regularPoints=0,regularCredits=0,retakeAdjustment=0,rows=[];
+ regRows.forEach(r=>{const gp=gpOf(r.grade);semesterPoints+=gp*r.credit;semesterCredits+=r.credit;regularPoints+=gp*r.credit;regularCredits+=r.credit;rows.push({name:r.name||"Unnamed Course",credit:r.credit,oldGrade:null,grade:r.grade,gp,isRetake:false})});
  retRows.forEach(r=>{const ngp=gpOf(r.newGrade),ogp=gpOf(r.oldGrade);semesterPoints+=ngp*r.credit;semesterCredits+=r.credit;retakeAdjustment+=(ngp-ogp)*r.credit;rows.push({name:r.name||"Unnamed Course",credit:r.credit,oldGrade:r.oldGrade,oldGP:ogp,grade:r.newGrade,gp:ngp,isRetake:true})});
  const semesterCgpa=semesterCredits>0?semesterPoints/semesterCredits:0;
- const previousQualityPoints=prevCgpa*prevCredits,upgradedQualityPoints=previousQualityPoints+semesterPoints+retakeAdjustment,retakeCredits=retRows.reduce((sum,r)=>sum+r.credit,0),upgradedCredits=Math.max(0,prevCredits+semesterCredits-retakeCredits),upgradedCgpa=upgradedCredits>0?upgradedQualityPoints/upgradedCredits:semesterCgpa;
- const info=labelOf(Math.min(4,upgradedCgpa));
+ const previousQualityPoints=prevCgpa*prevCredits,upgradedQualityPoints=previousQualityPoints+regularPoints+retakeAdjustment,retakeCredits=retRows.reduce((sum,r)=>sum+r.credit,0),upgradedCredits=prevCredits+regularCredits,upgradedCgpa=upgradedCredits>0?upgradedQualityPoints/upgradedCredits:semesterCgpa;
+ const info=labelOf(Math.min(4,Math.round(upgradedCgpa*100)/100));
  if(upgradedCgpa>4){const warningMessage=`⚠️ Final CGPA is ${upgradedCgpa.toFixed(2)}, which is above the maximum 4.00. Please check your previous CGPA, credits, and retake entries.`;const box=document.getElementById("credit-warning");if(box){box.innerHTML=warningMessage+(inputWarnings.length?"<br>"+inputWarnings.join("<br>"):"");box.style.display="block"}}
  const tblRows=rows.map((r,i)=>`<tr><td style="color:var(--muted);padding-left:12px">${i+1}</td><td>${esc(r.name)}${r.isRetake?` <span class="retake-tag">RETAKE</span>`:""}</td><td style="text-align:center">${r.credit}</td><td>${r.isRetake?`<span style="color:#f87171;text-decoration:line-through;opacity:.8">${r.oldGrade}</span><span style="color:var(--muted);margin:0 4px">→</span><span style="color:${col(r.gp)};font-weight:700">${r.grade}</span>`:`<span style="color:${col(r.gp)};font-weight:700">${r.grade}</span>`}</td><td style="color:${col(r.gp)};font-weight:700">${r.gp.toFixed(2)}</td></tr>`).join("");
  document.getElementById("result-area").innerHTML=`
- <div class="result-card"><div class="cgpa-lbl">Upgraded Overall CGPA</div><div class="cgpa-num">${Math.min(4,upgradedCgpa).toFixed(2)}</div><div class="cgpa-tag" style="color:${col(upgradedCgpa)}">${info.label} · ${info.l}</div><div class="chips"><div class="chip"><div class="v">${semesterCgpa.toFixed(2)}</div><div class="l">This Semester CGPA</div></div><div class="chip"><div class="v">${upgradedCredits.toFixed(1)}</div><div class="l">Total Credits</div></div><div class="chip"><div class="v">${prevCgpa.toFixed(2)}</div><div class="l">Previous CGPA</div></div><div class="chip"><div class="v">${retRows.length}</div><div class="l">Retakes</div></div></div></div>
+ <div class="result-card"><div class="cgpa-lbl">Upgraded Overall CGPA</div><div class="cgpa-num">${Math.min(4,upgradedCgpa).toFixed(2)}</div><div class="cgpa-tag" style="color:${col(upgradedCgpa)}">${info.label} · ${info.l}</div><div class="chips"><div class="chip"><div class="v">${semesterCgpa.toFixed(2)}</div><div class="l">This Semester CGPA</div></div><div class="chip"><div class="v">${upgradedCredits.toFixed(1)}</div><div class="l">Total Credits</div></div><div class="chip"><div class="v">${prevCgpa.toFixed(2)}</div><div class="l">Previous CGPA</div></div><div class="chip"><div class="v">${retRows.length}</div><div class="l">Retakes</div></div></div><button id="copyCgpaBtn" class="btn btn-ghost btn-sm" style="margin-top:16px" onclick="copyCgpaSummary()">📋 Copy Summary</button></div>
  <div class="block"><div class="block-head"><div class="block-title">📊 CGPA Summary</div></div><div style="padding:14px 18px"><table class="detail-table"><tbody>
  <tr><td>Previous completed credits</td><td style="text-align:right;font-weight:700">${prevCredits.toFixed(1)}</td></tr>
  <tr><td>Previous CGPA</td><td style="text-align:right;font-weight:700">${prevCgpa.toFixed(2)}</td></tr>
  <tr><td>This semester credits</td><td style="text-align:right;font-weight:700">${semesterCredits.toFixed(1)}</td></tr>
  <tr><td>This semester CGPA</td><td style="text-align:right;font-weight:700;color:${col(semesterCgpa)}">${semesterCgpa.toFixed(2)}</td></tr>
- <tr><td>Retake CGPA adjustment</td><td style="text-align:right;font-weight:700;color:${retakeAdjustment>=0?"#34d399":"#f87171"}">${retakeAdjustment>=0?"+":""}${retakeAdjustment.toFixed(2)}</td></tr>
+ <tr><td>Retake quality-point adjustment</td><td style="text-align:right;font-weight:700;color:${retakeAdjustment>=0?"#34d399":"#f87171"}">${retakeAdjustment>=0?"+":""}${retakeAdjustment.toFixed(2)}</td></tr>
  <tr><td style="font-weight:700">Final upgraded CGPA</td><td style="text-align:right;font-weight:800;color:${col(Math.min(4,upgradedCgpa))}">${Math.min(4,upgradedCgpa).toFixed(2)}</td></tr>
  </tbody></table></div></div>
  <div class="block"><div class="block-head"><div class="block-title">📊 Course Breakdown</div></div><div style="overflow-x:auto"><table class="detail-table"><thead><tr><th>#</th><th>Course</th><th style="text-align:center">Credits</th><th>Grade</th><th>GP</th></tr></thead><tbody>${tblRows}</tbody><tfoot>
@@ -1409,9 +1515,9 @@ function calculate(){
  </tfoot></table></div></div>`;
  document.getElementById("result-area").scrollIntoView({behavior:"smooth",block:"start"});
  lastCalc={prevCredits,prevCgpa,semesterCredits,semesterCgpa,upgradedCredits,upgradedCgpa:Math.min(4,upgradedCgpa),retakes:retRows.length};
- calcTargetPlan();
+ saveCgpaDraft();calcTargetPlan();
 }
-function clearResult(){document.getElementById("result-area").innerHTML="";lastCalc=null;calcTargetPlan()}
+function clearResult(){document.getElementById("result-area").innerHTML="";lastCalc=null;saveCgpaDraft();calcTargetPlan()}
 
 /* =========================================================
    TARGET CGPA & GRADUATION PLANNER
@@ -1472,6 +1578,8 @@ function calcTargetPlan(){
    ========================================================= */
 let semesterHistory=[];
 try{semesterHistory=JSON.parse(localStorage.getItem("uiuSemesterHistory")||"[]")}catch(e){semesterHistory=[]}
+if(!Array.isArray(semesterHistory))semesterHistory=[];
+semesterHistory=semesterHistory.filter(h=>h&&Number.isFinite(h.semesterCgpa)&&Number.isFinite(h.cumulativeCgpa)).map(h=>({...h,label:String(h.label||"Semester"),semesterCredits:Math.max(0,parseFloat(h.semesterCredits)||0),semesterCgpa:Math.min(4,Math.max(0,h.semesterCgpa)),cumulativeCgpa:Math.min(4,Math.max(0,h.cumulativeCgpa))}));
 function persistHistory(){try{localStorage.setItem("uiuSemesterHistory",JSON.stringify(semesterHistory))}catch(e){}}
 function saveSemesterToHistory(){
  if(!lastCalc){alert("Click \"✨ Calculate Final CGPA\" first, then save the result to your history.");return}
@@ -1489,7 +1597,7 @@ function renderHistory(){
  if(!area)return;
  if(semesterHistory.length===0){area.innerHTML=`<div style="font-size:.82rem;color:var(--muted);text-align:center;padding:10px 0">No saved semesters yet. Calculate your CGPA above, then save it here to track your trend over time.</div>`;return}
  const maxCgpa=4;
- const bars=semesterHistory.map(h=>{const pct=Math.max(4,(h.cumulativeCgpa/maxCgpa)*100);return `<div style="display:flex;flex-direction:column;align-items:center;gap:6px;flex:1;min-width:34px"><div style="font-size:.65rem;color:var(--muted);font-weight:700">${h.cumulativeCgpa.toFixed(2)}</div><div style="width:100%;max-width:26px;height:90px;display:flex;align-items:flex-end;background:rgba(255,255,255,.04);border-radius:5px;overflow:hidden"><div style="width:100%;height:${pct}%;background:linear-gradient(180deg,${col(h.cumulativeCgpa)},${col(h.cumulativeCgpa)}99);border-radius:5px 5px 0 0"></div></div><div style="font-size:.6rem;color:var(--muted);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:50px" title="${esc(h.label)}">${esc(h.label)}</div></div>`}).join("");
+ const bars=semesterHistory.map(h=>{const pct=Math.min(100,Math.max(4,(h.cumulativeCgpa/maxCgpa)*100));return `<div style="display:flex;flex-direction:column;align-items:center;gap:6px;flex:1;min-width:34px"><div style="font-size:.65rem;color:var(--muted);font-weight:700">${h.cumulativeCgpa.toFixed(2)}</div><div style="width:100%;max-width:26px;height:90px;display:flex;align-items:flex-end;background:rgba(255,255,255,.04);border-radius:5px;overflow:hidden"><div style="width:100%;height:${pct}%;background:linear-gradient(180deg,${col(h.cumulativeCgpa)},${col(h.cumulativeCgpa)}99);border-radius:5px 5px 0 0"></div></div><div style="font-size:.6rem;color:var(--muted);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:50px" title="${esc(h.label)}">${esc(h.label)}</div></div>`}).join("");
  const rows=semesterHistory.map((h,i)=>`<tr><td style="color:var(--muted)">${i+1}</td><td>${esc(h.label)}</td><td style="text-align:center">${h.semesterCredits.toFixed(1)}</td><td style="text-align:center;color:${col(h.semesterCgpa)};font-weight:700">${h.semesterCgpa.toFixed(2)}</td><td style="text-align:center;color:${col(h.cumulativeCgpa)};font-weight:700">${h.cumulativeCgpa.toFixed(2)}</td><td><button class="btn-icon" title="Remove" onclick="deleteHistoryEntry('${h.id}')">✕</button></td></tr>`).join("");
  area.innerHTML=`
  <div style="display:flex;gap:8px;align-items:flex-end;padding:10px 4px 4px;overflow-x:auto">${bars}</div>
@@ -1692,11 +1800,12 @@ const colorNames=[['RED','#ef4444'],['BLUE','#3b82f6'],['GREEN','#22c55e'],['YEL
 /* ===== REACTION RUSH ===== */
 let reactionState='idle',reactionStartTime=0,reactionTimer=null,reactionBestVal=Number(localStorage.getItem('uiuReactionBest')||0);document.getElementById('reactionBest').textContent=reactionBestVal?reactionBestVal+' ms':'—';function reactionStart(){clearTimeout(reactionTimer);reactionState='wait';const b=document.getElementById('reactionBox');b.className='reaction-box ready';b.textContent='WAIT…';document.getElementById('reactionMessage').textContent='Wait for green. Don\'t click early.';reactionTimer=setTimeout(()=>{reactionState='go';reactionStartTime=performance.now();b.className='reaction-box go';b.textContent='CLICK NOW!'},900+Math.random()*2600)}function reactionClick(){const b=document.getElementById('reactionBox');if(reactionState==='idle'){reactionStart();return}if(reactionState==='wait'){clearTimeout(reactionTimer);reactionState='idle';b.className='reaction-box bad';b.textContent='TOO EARLY!';document.getElementById('reactionMessage').textContent='You clicked before green. Try again.';return}if(reactionState==='go'){const ms=Math.round(performance.now()-reactionStartTime);reactionState='idle';b.className='reaction-box';b.textContent=ms+' ms';document.getElementById('reactionLast').textContent=ms+' ms';if(!reactionBestVal||ms<reactionBestVal){reactionBestVal=ms;localStorage.setItem('uiuReactionBest',ms);document.getElementById('reactionBest').textContent=ms+' ms';document.getElementById('reactionMessage').textContent='🏆 New personal best!'}}}
 
-reset2048();snakeDraw();breakoutReset();flappyStart();flappy.running=false;flappy.started=false;flappyDraw();memoryReset();tttReset();mineReset();colorDraw();reactionStart();clearTimeout(reactionTimer);reactionState='idle';document.getElementById('reactionBox').textContent='CLICK TO START';requestAnimationFrame(breakoutTick);requestAnimationFrame(flappyLoop);trapStart();
+try{reset2048();snakeDraw();breakoutReset();flappyStart();flappy.running=false;flappy.started=false;flappyDraw();memoryReset();tttReset();mineReset();colorDraw();reactionStart();clearTimeout(reactionTimer);reactionState='idle';document.getElementById('reactionBox').textContent='CLICK TO START';requestAnimationFrame(breakoutTick);requestAnimationFrame(flappyLoop);trapStart();}catch(err){console.error('Game initialization error:',err);}
 
 document.getElementById("grade-ref").innerHTML=GRADES.map(g=>`<tr><td><strong>${g.l}</strong></td><td><span class="gp-pill" style="background:${col(g.gp)}1a;color:${col(g.gp)}">${g.gp.toFixed(2)}</span></td><td>${g.lo} – ${g.hi}</td><td style="color:${col(g.gp)}">${g.label}</td></tr>`).join("");
-addRegCourse();addRegCourse();addRegCourse();
-calcTargetPlan();renderHistory();
+if(!restoreCgpaDraft()){addRegCourse();addRegCourse();addRegCourse();renderRet();}
+cgpaDraftReady=true;
+showInputWarnings();calcMarksGrade();calcTargetPlan();renderHistory();
 
 /* Initial cover preview */
 try{updateCover();}catch(err){console.error("Cover initialization error:",err);}
@@ -1777,8 +1886,11 @@ document.addEventListener("input",function(e){
 
 
 <script id="deadline-reminder-script">
-let deadlineReminders=JSON.parse(localStorage.getItem("uiuDeadlineReminders")||"[]");
-let firedDeadlineReminders=JSON.parse(localStorage.getItem("uiuFiredDeadlineReminders")||"{}");
+let deadlineReminders=[];try{deadlineReminders=JSON.parse(localStorage.getItem("uiuDeadlineReminders")||"[]")}catch(e){deadlineReminders=[]}
+if(!Array.isArray(deadlineReminders))deadlineReminders=[];
+deadlineReminders=deadlineReminders.filter(x=>x&&x.title&&x.deadline&&Array.isArray(x.reminders));
+let firedDeadlineReminders={};try{firedDeadlineReminders=JSON.parse(localStorage.getItem("uiuFiredDeadlineReminders")||"{}")}catch(e){firedDeadlineReminders={}}
+if(!firedDeadlineReminders||typeof firedDeadlineReminders!=="object"||Array.isArray(firedDeadlineReminders))firedDeadlineReminders={};
 
 function saveDeadlineReminders(){
   localStorage.setItem("uiuDeadlineReminders",JSON.stringify(deadlineReminders));
@@ -1889,7 +2001,7 @@ function renderDeadlineReminders(){
           <div class="reminder-title">${escapeHTML(x.title)}</div>
           <div class="reminder-deadline">Deadline: ${new Date(x.deadline).toLocaleString([],{
             day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"
-          })}</div>
+          })}${new Date(x.deadline).getTime()<=Date.now()?' • <span style="color:#f87171;font-weight:700">Overdue</span>':''}</div>
         </div>
         <button class="study-delete" onclick="deleteDeadlineReminder(${x.id})">×</button>
       </div>
@@ -1936,7 +2048,7 @@ function checkDeadlineReminders(){
     item.reminders.forEach((reminder,index)=>{
       const target=deadlineMs-reminder.hours*3600000;
       const key=item.id+"-"+index+"-"+reminder.hours;
-      if(Math.abs(target-now)<65000 && !firedDeadlineReminders[key]){
+      if(now>=target && now<deadlineMs && !firedDeadlineReminders[key]){
         if("Notification" in window&&Notification.permission==="granted"){
           new Notification("Deadline Reminder",{
             body:`${reminder.label} for your ${item.type.toLowerCase()}: ${item.title}`
@@ -1946,9 +2058,18 @@ function checkDeadlineReminders(){
         localStorage.setItem("uiuFiredDeadlineReminders",JSON.stringify(firedDeadlineReminders));
       }
     });
+    if(deadlineMs<=now){
+      let changed=false;
+      item.reminders.forEach((reminder,index)=>{
+        const key=item.id+"-"+index+"-"+reminder.hours;
+        if(!firedDeadlineReminders[key]){firedDeadlineReminders[key]=now;changed=true;}
+      });
+      if(changed)localStorage.setItem("uiuFiredDeadlineReminders",JSON.stringify(firedDeadlineReminders));
+    }
   });
 }
 setInterval(checkDeadlineReminders,30000);
+checkDeadlineReminders();
 renderDeadlineReminders();
 renderPendingReminderTimes();
 
