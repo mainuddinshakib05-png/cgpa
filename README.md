@@ -21,6 +21,9 @@ Student tools for United International University (UIU), live at
   and custom notification times, a Pomodoro focus timer, flashcards,
   an exam study planner, and auto-saved quick notes,
   stored in your browser.
+- **UIU Link Hub** — official UIU portals, departments, library and
+  career links in one place, with search, favorites, and your own
+  custom links saved on your device.
 - **Game Zone** — 10 mini-games for a quick study break.
 
 Your data can be backed up to a file and restored on another device

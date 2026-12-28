@@ -591,6 +591,7 @@ body.dark-theme{background:radial-gradient(ellipse 70% 50% at 15% 5%,rgba(99,102
     <button id="navGames" onclick="showView('games')">🎮 Games</button>
         <button id="navReminder" onclick="showView('reminder')">🔔 Reminders</button>
     <button id="navRoutine" onclick="showView('routine')">🗓️ Routine</button>
+    <button id="navLinks" onclick="showView('links')">🔗 UIU Links</button>
     <button id="navAdmin" onclick="showView('admin')">🔐 Admin</button>
     <button id="themeToggle" class="theme-toggle" onclick="toggleTheme()" title="Toggle light and dark theme" aria-label="Toggle theme" aria-pressed="false">☾</button>
   </div>
@@ -676,6 +677,11 @@ body.dark-theme{background:radial-gradient(ellipse 70% 50% at 15% 5%,rgba(99,102
       <button class="tool-card" type="button" onclick="showView('reminder')">
         <span class="tool-icon" aria-hidden="true">◷</span>
         <span class="tool-card-copy"><strong>Study Reminders</strong><span>Deadlines, countdowns, Pomodoro focus timer and flashcards.</span></span>
+        <span class="tool-card-arrow" aria-hidden="true">↗</span>
+      </button>
+      <button class="tool-card" type="button" onclick="showView('links')">
+        <span class="tool-icon" aria-hidden="true">🔗</span>
+        <span class="tool-card-copy"><strong>UIU Links</strong><span>UCAM, eLMS, library, departments — sob official link ek jaygay, search + favorite soho.</span></span>
         <span class="tool-card-arrow" aria-hidden="true">↗</span>
       </button>
       <button class="tool-card" type="button" onclick="showView('games')">
@@ -1235,6 +1241,30 @@ body.dark-theme{background:radial-gradient(ellipse 70% 50% at 15% 5%,rgba(99,102
     </div>
 </section>
 
+
+<section id="linksView" class="view">
+  <div style="max-width:1060px;margin:auto;padding:28px 16px 70px">
+    <div style="text-align:center;margin-bottom:20px">
+      <div class="badge">🔗 UIU LINK HUB</div>
+      <h1 style="font:800 clamp(1.8rem,4vw,2.7rem) Outfit;margin-top:10px">Sob UIU link, ek jaygay</h1>
+      <p style="color:var(--muted);font-size:.88rem;margin-top:7px">Official portal, department, library ar career link — search koro, favorite pin koro, nijer link-o add koro.</p>
+    </div>
+    <input id="linkSearch" class="inp" placeholder="🔍 Search link... e.g. UCAM, library, CSE" style="width:100%;padding:13px 16px;font-size:1rem" oninput="renderLinks()">
+    <div id="linkCats" style="display:flex;gap:8px;flex-wrap:wrap;margin:14px 0"></div>
+    <div id="linkGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px"></div>
+    <div class="block" style="margin-top:22px">
+      <div class="block-head"><div class="block-title">➕ Nijer link add koro</div><span class="cnt-badge">Saved on device</span></div>
+      <div style="padding:15px;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px">
+        <input id="customLinkName" class="inp" placeholder="Naam, e.g. CSE 2123 Drive">
+        <input id="customLinkUrl" class="inp" placeholder="https://...">
+        <button class="btn btn-primary btn-sm" onclick="addCustomLink()">＋ Add link</button>
+      </div>
+      <div id="customLinkMsg" style="padding:0 15px 14px;font-size:.8rem"></div>
+    </div>
+    <p style="font-size:.72rem;color:var(--muted);text-align:center;margin-top:16px">Link gula official/public source theke neya. Result, payment ar registration-er final info UCAM-ei check koro.</p>
+  </div>
+</section>
+
 <section id="adminView" class="view">
   <div class="admin-page">
     <div class="admin-hero">
@@ -1327,7 +1357,7 @@ function showView(view){
   document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
   target.classList.add("active");
   document.querySelectorAll(".nav button").forEach(b=>b.classList.remove("active"));
-  const nav={home:"navHome",cgpa:"navCgpa",cover:"navCover",games:"navGames",reminder:"navReminder",routine:"navRoutine",admin:"navAdmin"}[view];
+  const nav={home:"navHome",cgpa:"navCgpa",cover:"navCover",games:"navGames",reminder:"navReminder",routine:"navRoutine",links:"navLinks",admin:"navAdmin"}[view];
   if(nav)document.getElementById(nav).classList.add("active");
   currentAppView=view;
   window.currentAppView=view;
@@ -2254,7 +2284,7 @@ function removeManualClass(i){
   renderManualRoutine();
 }
 /* Backup / restore / share */
-const BACKUP_KEYS=["uiuCgpaDraftV1","uiuSemesterHistory","uiuDeadlineReminders","uiuCoverDraftV1","uiuFlashcards","uiuQuickNotes","uiuManualRoutine","uiuPomoSessions","uiuPomoLog","uiuPomoToday","uiuTheme"];
+const BACKUP_KEYS=["uiuCgpaDraftV1","uiuSemesterHistory","uiuDeadlineReminders","uiuCoverDraftV1","uiuFlashcards","uiuQuickNotes","uiuManualRoutine","uiuPomoSessions","uiuPomoLog","uiuPomoToday","uiuTheme","uiuLinkFavs","uiuCustomLinks"];
 function backupData(){
   const data={app:"UIU Academic Toolkit",version:1,exportedAt:new Date().toISOString(),items:{}};
   BACKUP_KEYS.forEach(k=>{const v=localStorage.getItem(k);if(v!==null)data.items[k]=v;});
@@ -2352,10 +2382,104 @@ function exportHistoryCsv(){
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="cgpa-history.csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 }
 
+
+/* ===== UIU Link Hub (curated official/public links, own design) ===== */
+const UIU_LINKS=[
+ {name:"UIU Official Website",url:"https://www.uiu.ac.bd",cat:"Official",desc:"Notice, admission, campus news",icon:"🏛️"},
+ {name:"UCAM Student Portal",url:"https://ucam.uiu.ac.bd",cat:"Official",desc:"Result, CGPA, payment, registration",icon:"🎓"},
+ {name:"UCAM Cloud",url:"https://ucamcloud.uiu.ac.bd",cat:"Official",desc:"Advising ar course registration",icon:"☁️"},
+ {name:"eLMS Classroom",url:"https://elms.uiu.ac.bd",cat:"Academic",desc:"Slide, assignment, quiz, material",icon:"💻"},
+ {name:"Student Portal",url:"https://studentportal.uiu.ac.bd",cat:"Academic",desc:"Section ar advising info",icon:"🧑‍🎓"},
+ {name:"Academic Calendar",url:"https://www.uiu.ac.bd/academics/calendar/",cat:"Academic",desc:"Class, exam, payment date",icon:"📅"},
+ {name:"CSE Notices",url:"https://cse.uiu.ac.bd/notice/",cat:"Academic",desc:"Exam routine, course offering, advisor list",icon:"📢"},
+ {name:"Admission Portal",url:"https://admission.uiu.ac.bd",cat:"Official",desc:"Online admission form ar fee",icon:"📝"},
+ {name:"Admission Procedure",url:"https://www.uiu.ac.bd/admission/admission-procedure/",cat:"Official",desc:"Requirement ar fee details",icon:"🧾"},
+ {name:"Important Contacts",url:"https://www.uiu.ac.bd/important-contact/",cat:"Official",desc:"Office phone ar email",icon:"☎️"},
+ {name:"CITS IT Services",url:"https://cits.uiu.ac.bd",cat:"Official",desc:"Student email, Wi-Fi, IT help",icon:"🛠️"},
+ {name:"CITS System Status",url:"https://cits.uiu.ac.bd/status",cat:"Official",desc:"Kon site cholche kina check",icon:"🟢"},
+ {name:"UIU Library",url:"https://library.uiu.ac.bd",cat:"Library",desc:"Book ar library service",icon:"📚"},
+ {name:"KOHA Catalog",url:"https://koha.uiu.ac.bd",cat:"Library",desc:"Library book search",icon:"🔎"},
+ {name:"DSpace Repository",url:"https://dspace.uiu.ac.bd",cat:"Library",desc:"Thesis ar project report",icon:"🗄️"},
+ {name:"Dept. of CSE",url:"https://cse.uiu.ac.bd",cat:"Departments",desc:"Computer Science & Engineering",icon:"👨‍💻"},
+ {name:"Dept. of EEE",url:"https://eee.uiu.ac.bd",cat:"Departments",desc:"Electrical & Electronic Engineering",icon:"⚡"},
+ {name:"Dept. of Civil Engg.",url:"https://ce.uiu.ac.bd",cat:"Departments",desc:"Civil Engineering",icon:"🏗️"},
+ {name:"Dept. of Pharmacy",url:"https://pharmacy.uiu.ac.bd",cat:"Departments",desc:"B. Pharm program",icon:"💊"},
+ {name:"Dept. of BGE",url:"https://bge.uiu.ac.bd",cat:"Departments",desc:"Biotechnology & Genetic Engg.",icon:"🧬"},
+ {name:"Dept. of EDS",url:"https://eds.uiu.ac.bd",cat:"Departments",desc:"Environment & Development Studies",icon:"🌱"},
+ {name:"Dept. of MSJ",url:"https://msj.uiu.ac.bd",cat:"Departments",desc:"Media Studies & Journalism",icon:"🎥"},
+ {name:"Dept. of English",url:"https://english.uiu.ac.bd",cat:"Departments",desc:"BA in English",icon:"📖"},
+ {name:"Career & Student Affairs",url:"https://www.uiu.ac.bd/offices/directorate-of-career-counselling-student-affairs/",cat:"Career",desc:"Internship, job, club info",icon:"💼"},
+ {name:"Alumni Portal",url:"https://alumni.uiu.ac.bd",cat:"Career",desc:"Graduate network",icon:"🌐"},
+ {name:"International Affairs (CIAC)",url:"https://ciac.uiu.ac.bd",cat:"Career",desc:"Exchange ar international program",icon:"✈️"},
+ {name:"International Admission",url:"https://foreign.uiu.ac.bd",cat:"Official",desc:"Foreign student admission",icon:"🌍"},
+ {name:"UIU Facebook",url:"https://www.facebook.com/uiuinfo",cat:"Community",desc:"Official Facebook page",icon:"👍"},
+ {name:"CGPA Calculator (ei site)",url:"#cgpa",cat:"Our Tools",desc:"Retake soho CGPA hisab",icon:"📊",view:"cgpa"},
+ {name:"Routine Planner (ei site)",url:"#routine",cat:"Our Tools",desc:"Conflict-free routine banano",icon:"🗓️",view:"routine"},
+ {name:"Cover Page (ei site)",url:"#cover",cat:"Our Tools",desc:"Assignment cover PDF",icon:"📄",view:"cover"},
+ {name:"Reminders & Focus (ei site)",url:"#reminder",cat:"Our Tools",desc:"Deadline, Pomodoro, flashcards",icon:"🔔",view:"reminder"}
+];
+let linkCat="All";
+function linkFavs(){try{return JSON.parse(localStorage.getItem("uiuLinkFavs")||"[]");}catch(e){return[]}}
+function customLinks(){try{const v=JSON.parse(localStorage.getItem("uiuCustomLinks")||"[]");return Array.isArray(v)?v:[];}catch(e){return[]}}
+function allLinks(){return [...UIU_LINKS,...customLinks().map(l=>({...l,cat:"My Links",icon:"⭐",custom:true}))];}
+function setLinkCat(cat){linkCat=cat;renderLinks();}
+function toggleLinkFav(url){
+  let favs=linkFavs();
+  favs=favs.includes(url)?favs.filter(u=>u!==url):[...favs,url];
+  try{localStorage.setItem("uiuLinkFavs",JSON.stringify(favs));}catch(e){}
+  renderLinks();
+}
+function copyLinkUrl(url){
+  if(navigator.clipboard)navigator.clipboard.writeText(url).catch(()=>{});
+  const m=document.getElementById("customLinkMsg");if(m)m.innerHTML='<span style="color:#34d399">✓ Link copy hoyeche</span>';
+}
+function addCustomLink(){
+  const name=document.getElementById("customLinkName")?.value.trim(),url=document.getElementById("customLinkUrl")?.value.trim();
+  const msg=document.getElementById("customLinkMsg");
+  if(!name||!/^https?:\/\/[^\s]+\.[^\s]+$/.test(url)){if(msg)msg.innerHTML='<span style="color:#f87171">Naam ar thik https:// link dao.</span>';return;}
+  const links=customLinks();links.push({name:name.slice(0,60),url,desc:"Nijer add kora link"});
+  try{localStorage.setItem("uiuCustomLinks",JSON.stringify(links));}catch(e){}
+  document.getElementById("customLinkName").value="";document.getElementById("customLinkUrl").value="";
+  if(msg)msg.innerHTML='<span style="color:#34d399">✓ Link added — My Links category-te paba</span>';
+  linkCat="My Links";renderLinks();
+}
+function removeCustomLink(url){
+  try{localStorage.setItem("uiuCustomLinks",JSON.stringify(customLinks().filter(l=>l.url!==url)));}catch(e){}
+  renderLinks();
+}
+function renderLinks(){
+  const grid=document.getElementById("linkGrid"),cats=document.getElementById("linkCats");
+  if(!grid||!cats)return;
+  const q=(document.getElementById("linkSearch")?.value||"").toLowerCase();
+  const favs=linkFavs();
+  const categories=["All","★ Favorites",...new Set(allLinks().map(l=>l.cat))];
+  cats.innerHTML=categories.map(c=>`<button class="btn ${linkCat===c?"btn-primary":"btn-ghost"} btn-sm" onclick="setLinkCat('${c}')">${c}</button>`).join("");
+  let items=allLinks().filter(l=>(linkCat==="All"||(linkCat==="★ Favorites"?favs.includes(l.url):l.cat===linkCat))&&(!q||(l.name+" "+l.desc+" "+l.cat).toLowerCase().includes(q)));
+  items.sort((a,b)=>(favs.includes(b.url)?1:0)-(favs.includes(a.url)?1:0));
+  grid.innerHTML=items.length?items.map(l=>`
+    <div class="block" style="padding:16px">
+      <div style="display:flex;gap:10px;align-items:flex-start">
+        <span style="font-size:1.5rem">${l.icon}</span>
+        <div style="flex:1;min-width:0">
+          <strong>${esc(l.name)}</strong>
+          <div style="font-size:.8rem;color:var(--muted);margin-top:2px">${esc(l.desc)}</div>
+          <div style="font-size:.72rem;color:var(--muted);margin-top:4px;word-break:break-all">${l.view?"UIU Academic Toolkit":esc(l.url.replace("https://",""))}</div>
+        </div>
+        <button class="btn btn-ghost btn-sm" title="Favorite" onclick="toggleLinkFav('${l.url}')">${favs.includes(l.url)?"★":"☆"}</button>
+      </div>
+      <div style="display:flex;gap:7px;margin-top:12px;flex-wrap:wrap">
+        ${l.view?`<button class="btn btn-primary btn-sm" onclick="showView('${l.view}')">Open ↗</button>`:`<a class="btn btn-primary btn-sm" href="${l.url}" target="_blank" rel="noopener noreferrer" style="text-decoration:none">Open ↗</a>
+        <button class="btn btn-ghost btn-sm" onclick="copyLinkUrl('${l.url}')">📋 Copy</button>`}
+        ${l.custom?`<button class="btn btn-ghost btn-sm" onclick="removeCustomLink('${l.url}')">✕ Remove</button>`:""}
+      </div>
+    </div>`).join("")
+    :'<div style="color:var(--muted);grid-column:1/-1;text-align:center;padding:26px">Kono link pawa jay nai — onno naam diye search koro.</div>';
+}
+
 document.getElementById("grade-ref").innerHTML=GRADES.map(g=>`<tr><td><strong>${g.l}</strong></td><td><span class="gp-pill" style="background:${col(g.gp)}1a;color:${col(g.gp)}">${g.gp.toFixed(2)}</span></td><td>${g.lo} – ${g.hi}</td><td style="color:${col(g.gp)}">${g.label}</td></tr>`).join("");
 if(!restoreCgpaDraft()){addRegCourse();addRegCourse();addRegCourse();renderRet();}
 cgpaDraftReady=true;
-showInputWarnings();calcMarksGrade();calcAttendance();calcFinalNeeded();calcTargetPlan();renderHistory();restoreCoverDraft();updateCover();pomoDraw();flashDraw();renderTodayStrip();calcTuition();makeCitation();planStudy();renderManualRoutine();convertPct();quickCalc();pomoWeekDraw();{const q=document.getElementById("quickNotes");if(q)q.value=localStorage.getItem("uiuQuickNotes")||"";}
+showInputWarnings();calcMarksGrade();calcAttendance();calcFinalNeeded();calcTargetPlan();renderHistory();restoreCoverDraft();updateCover();pomoDraw();flashDraw();renderTodayStrip();calcTuition();makeCitation();planStudy();renderManualRoutine();convertPct();quickCalc();pomoWeekDraw();renderLinks();{const q=document.getElementById("quickNotes");if(q)q.value=localStorage.getItem("uiuQuickNotes")||"";}
 
 /* Initial cover preview */
 try{updateCover();}catch(err){console.error("Cover initialization error:",err);}
