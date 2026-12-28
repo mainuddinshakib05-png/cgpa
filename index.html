@@ -119,7 +119,7 @@ table.tbl{width:100%;border-collapse:collapse}table.tbl th{font-size:.68rem;lett
 .print-only{display:none}
 @media(max-width:900px){.cover-layout{grid-template-columns:1fr}.preview-area{min-height:0}.paper{transform:none}.cover-form{max-height:none}}
 @media(max-width:600px){.form-grid{grid-template-columns:1fr}.attractive-two-col{grid-template-columns:1fr}.field.full{grid-column:auto}.preview-area{padding:6px;overflow:auto}.paper{min-width:680px;transform:scale(.88);transform-origin:top center;margin-bottom:-130px}.normal.paper{padding:55px}.attractive .cover-content{padding:50px}.attractive .footer-note{left:50px;right:50px}}
-@media print{
+@media print{body.print-cgpa nav,body.print-cgpa .view{display:none!important}body.print-cgpa #cgpaView{display:block!important}body.print-cgpa #cgpaView>*:not(#result-area){display:none!important}body.print-cgpa #result-area{display:block!important}
   @page{size:A4;margin:0}
   html,body{width:210mm!important;min-height:297mm!important;margin:0!important;padding:0!important;background:#fff!important}
   body > *{display:none!important}
@@ -869,6 +869,7 @@ body.dark-theme{background:radial-gradient(ellipse 70% 50% at 15% 5%,rgba(99,102
               <div class="field"><label>Custom Value 1</label><input id="fCustom1" placeholder="e.g. B.Sc. in CSE" oninput="updateCover()"></div>
               <div class="field"><label>Custom Label 2</label><input id="fCustom2Label" placeholder="e.g. Campus" oninput="updateCover()"></div>
               <div class="field"><label>Custom Value 2</label><input id="fCustom2" placeholder="e.g. UIU" oninput="updateCover()"></div>
+              <div class="field full"><label>Group Members (optional, one per line: Name — ID)</label><textarea id="fGroup" oninput="updateCover()" placeholder="e.g. Samiur Rahman — 0112420074"></textarea></div>
               <div class="field full"><label>Optional Note</label><textarea id="fNote" oninput="updateCover()" placeholder="Add any extra information..."></textarea></div>
             </div>
 
@@ -975,6 +976,7 @@ body.dark-theme{background:radial-gradient(ellipse 70% 50% at 15% 5%,rgba(99,102
           <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
             <button class="btn btn-primary btn-sm" onclick="saveFlashcards()">Save cards</button>
             <button class="btn btn-ghost btn-sm" onclick="flashShuffle()">🔀 Shuffle</button>
+            <button class="btn btn-ghost btn-sm" onclick="sampleFlashcards()">📚 CSE sample deck</button>
           </div>
           <button id="flashCard" class="btn btn-ghost" style="width:100%;min-height:96px;margin-top:12px;font-size:1rem;white-space:normal" onclick="flashFlip()">Cards save kore ekhane tap koro — answer dekhte abar tap</button>
           <div style="display:flex;gap:8px;justify-content:center;margin-top:8px">
@@ -1363,7 +1365,8 @@ function updateCover(){
     ["Section",val("fStudentSection")||val("fSection")],
     ["Program",val("fStudentDept")||dept],
     ["Batch",val("fBatch")],
-    ["Email",val("fEmail")]
+    ["Email",val("fEmail")],
+    ...(val("fGroup")?val("fGroup").split(/\n/).map(l=>l.trim()).filter(Boolean).slice(0,6).map((l,i)=>["Member "+(i+2),l]):[])
   ]);
 
   const facultyRows=groupRows([
@@ -1522,6 +1525,7 @@ function resetCgpaCalculator(){
   addRegCourse();addRegCourse();addRegCourse();renderRet();
   showInputWarnings();clearResult();
 }
+function printCgpaResult(){document.body.classList.add("print-cgpa");window.print();setTimeout(()=>document.body.classList.remove("print-cgpa"),500);}
 function copyCgpaSummary(){
   if(!lastCalc)return;
   const text=`UIU CGPA Summary\nThis semester: ${lastCalc.semesterCgpa.toFixed(2)} (${lastCalc.semesterCredits.toFixed(1)} credits)\nUpgraded overall CGPA: ${lastCalc.upgradedCgpa.toFixed(2)} (${lastCalc.upgradedCredits.toFixed(1)} total credits)${lastCalc.retakes?`\nRetakes: ${lastCalc.retakes}`:""}`;
@@ -1686,9 +1690,17 @@ function calculate(){
  const previousQualityPoints=prevCgpa*prevCredits,upgradedQualityPoints=previousQualityPoints+regularPoints+retakeAdjustment,retakeCredits=retRows.reduce((sum,r)=>sum+r.credit,0),upgradedCredits=prevCredits+regularCredits,upgradedCgpa=upgradedCredits>0?upgradedQualityPoints/upgradedCredits:semesterCgpa;
  const info=labelOf(Math.min(4,Math.round(upgradedCgpa*100)/100));
  if(upgradedCgpa>4){const warningMessage=`⚠️ Final CGPA is ${upgradedCgpa.toFixed(2)}, which is above the maximum 4.00. Please check your previous CGPA, credits, and retake entries.`;const box=document.getElementById("credit-warning");if(box){box.innerHTML=warningMessage+(inputWarnings.length?"<br>"+inputWarnings.join("<br>"):"");box.style.display="block"}}
+ const scenarioCgpa=gp=>upgradedCredits>0?(previousQualityPoints+gp*regularCredits+retakeAdjustment)/upgradedCredits:gp;
+ const bestRetake=retRows.map(r=>({name:r.name||"Retake course",gain:upgradedCredits>0?(gpOf(r.newGrade)-gpOf(r.oldGrade))*r.credit/upgradedCredits:0})).sort((a,b)=>b.gain-a.gain)[0];
+ const insightParts=[];
+ if(regularCredits>0)insightParts.push(`Sob regular course-e <strong>A</strong> pele CGPA hobe <strong>${Math.min(4,scenarioCgpa(4)).toFixed(2)}</strong>, sob <strong>B</strong> pele <strong>${scenarioCgpa(3).toFixed(2)}</strong>.`);
+ if(bestRetake&&bestRetake.gain>0)insightParts.push(`Sobcheye beshi labh <strong>${esc(bestRetake.name)}</strong> retake theke: CGPA <strong>+${bestRetake.gain.toFixed(2)}</strong>.`);
+ if(upgradedCgpa>=3.75)insightParts.push("🌟 3.75+ — Dean's List level performance!");
+ else if(upgradedCgpa>0&&upgradedCgpa<2)insightParts.push("⚠️ CGPA 2.00-er niche — advisor-er sathe kotha bolo, retake plan koro.");
+ const insightHtml=insightParts.length?`<div style="margin-top:14px;font-size:.88rem;line-height:1.7">${insightParts.join("<br>")}</div>`:"";
  const tblRows=rows.map((r,i)=>`<tr><td style="color:var(--muted);padding-left:12px">${i+1}</td><td>${esc(r.name)}${r.isRetake?` <span class="retake-tag">RETAKE</span>`:""}</td><td style="text-align:center">${r.credit}</td><td>${r.isRetake?`<span style="color:#f87171;text-decoration:line-through;opacity:.8">${r.oldGrade}</span><span style="color:var(--muted);margin:0 4px">→</span><span style="color:${col(r.gp)};font-weight:700">${r.grade}</span>`:`<span style="color:${col(r.gp)};font-weight:700">${r.grade}</span>`}</td><td style="color:${col(r.gp)};font-weight:700">${r.gp.toFixed(2)}</td></tr>`).join("");
  document.getElementById("result-area").innerHTML=`
- <div class="result-card"><div class="cgpa-lbl">Upgraded Overall CGPA</div><div class="cgpa-num">${Math.min(4,upgradedCgpa).toFixed(2)}</div><div class="cgpa-tag" style="color:${col(upgradedCgpa)}">${info.label} · ${info.l}</div><div class="chips"><div class="chip"><div class="v">${semesterCgpa.toFixed(2)}</div><div class="l">This Semester CGPA</div></div><div class="chip"><div class="v">${upgradedCredits.toFixed(1)}</div><div class="l">Total Credits</div></div><div class="chip"><div class="v">${prevCgpa.toFixed(2)}</div><div class="l">Previous CGPA</div></div><div class="chip"><div class="v">${retRows.length}</div><div class="l">Retakes</div></div></div><button id="copyCgpaBtn" class="btn btn-ghost btn-sm" style="margin-top:16px" onclick="copyCgpaSummary()">📋 Copy Summary</button></div>
+ <div class="result-card"><div class="cgpa-lbl">Upgraded Overall CGPA</div><div class="cgpa-num">${Math.min(4,upgradedCgpa).toFixed(2)}</div><div class="cgpa-tag" style="color:${col(upgradedCgpa)}">${info.label} · ${info.l}</div><div class="chips"><div class="chip"><div class="v">${semesterCgpa.toFixed(2)}</div><div class="l">This Semester CGPA</div></div><div class="chip"><div class="v">${upgradedCredits.toFixed(1)}</div><div class="l">Total Credits</div></div><div class="chip"><div class="v">${prevCgpa.toFixed(2)}</div><div class="l">Previous CGPA</div></div><div class="chip"><div class="v">${retRows.length}</div><div class="l">Retakes</div></div></div>${insightHtml}<div style="display:flex;gap:8px;justify-content:center;margin-top:16px;flex-wrap:wrap"><button id="copyCgpaBtn" class="btn btn-ghost btn-sm" onclick="copyCgpaSummary()">📋 Copy Summary</button><button class="btn btn-ghost btn-sm" onclick="printCgpaResult()">🖨️ Print / PDF</button></div></div>
  <div class="block"><div class="block-head"><div class="block-title">📊 CGPA Summary</div></div><div style="padding:14px 18px"><table class="detail-table"><tbody>
  <tr><td>Previous completed credits</td><td style="text-align:right;font-weight:700">${prevCredits.toFixed(1)}</td></tr>
  <tr><td>Previous CGPA</td><td style="text-align:right;font-weight:700">${prevCgpa.toFixed(2)}</td></tr>
@@ -2055,13 +2067,13 @@ function pomoDraw(){
   const sec=Math.max(0,Math.ceil(pomo.remaining));
   t.textContent=String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0");
   document.getElementById("pomoMode").textContent=pomo.mode==="focus"?"🎯 FOCUS":"☕ BREAK";
-  document.getElementById("pomoCount").textContent=pomo.sessions+" sessions";
+  let todayCount=0;try{const rec=JSON.parse(localStorage.getItem("uiuPomoToday")||"{}");if(rec.date===new Date().toDateString())todayCount=rec.count||0;}catch(e){}document.getElementById("pomoCount").textContent=todayCount+" today · "+pomo.sessions+" total";
   document.getElementById("pomoToggle").textContent=pomo.running?"⏸ Pause":(pomo.mode==="focus"?"▶ Start focus":"▶ Start break");
 }
 function pomoTick(){
   pomo.remaining=(pomo.endAt-Date.now())/1000;
   if(pomo.remaining<=0){
-    if(pomo.mode==="focus"){pomo.sessions++;try{localStorage.setItem("uiuPomoSessions",pomo.sessions);}catch(e){}pomo.mode="break";pomo.remaining=pomo.breakMin*60;}
+    if(pomo.mode==="focus"){pomo.sessions++;try{localStorage.setItem("uiuPomoSessions",pomo.sessions);const today=new Date().toDateString();const rec=JSON.parse(localStorage.getItem("uiuPomoToday")||"{}");localStorage.setItem("uiuPomoToday",JSON.stringify({date:today,count:(rec.date===today?rec.count||0:0)+1}));}catch(e){}pomo.mode="break";pomo.remaining=pomo.breakMin*60;}
     else{pomo.mode="focus";pomo.remaining=pomo.focusMin*60;}
     pomo.endAt=Date.now()+pomo.remaining*1000;
     if("Notification" in window&&Notification.permission==="granted")new Notification(pomo.mode==="break"?"Focus done! Break time ☕":"Break over — focus time 🎯");
@@ -2092,11 +2104,26 @@ function saveFlashcards(){
   if(cards.length){flashCards=cards;flashIdx=0;flashShowAnswer=false;try{localStorage.setItem("uiuFlashcards",JSON.stringify(flashCards));}catch(e){}}
   flashDraw();
 }
+function sampleFlashcards(){
+  flashCards=[
+    {q:"What does CGPA stand for?",a:"Cumulative Grade Point Average"},
+    {q:"Time complexity of binary search?",a:"O(log n)"},
+    {q:"Which data structure is LIFO?",a:"Stack"},
+    {q:"SQL command to read data?",a:"SELECT"},
+    {q:"What does OOP stand for?",a:"Object-Oriented Programming"},
+    {q:"Binary of decimal 10?",a:"1010"},
+    {q:"Which layer routes IP packets?",a:"Network layer"},
+    {q:"Git command to save changes locally?",a:"git commit"}
+  ];
+  flashIdx=0;flashShowAnswer=false;
+  try{localStorage.setItem("uiuFlashcards",JSON.stringify(flashCards));}catch(e){}
+  flashDraw();
+}
 function flashFlip(){if(flashCards.length){flashShowAnswer=!flashShowAnswer;flashDraw();}}
 function flashMove(d){if(flashCards.length){flashIdx=(flashIdx+d+flashCards.length)%flashCards.length;flashShowAnswer=false;flashDraw();}}
 function flashShuffle(){flashCards.sort(()=>Math.random()-.5);flashIdx=0;flashShowAnswer=false;flashDraw();}
 /* Cover auto-save */
-const COVER_FIELDS=["fDocType","fAssign","fDept","fCourse","fCode","fSection","fSemester","fDate","fIssue","fStudent","fId","fStudentSection","fStudentDept","fBatch","fEmail","fFaculty","fDesignation","fFacultyDept","fFacultyEmail","fCustom1Label","fCustom1","fCustom2Label","fCustom2","fNote"];
+const COVER_FIELDS=["fDocType","fAssign","fDept","fCourse","fCode","fSection","fSemester","fDate","fIssue","fStudent","fId","fStudentSection","fStudentDept","fBatch","fEmail","fFaculty","fDesignation","fFacultyDept","fFacultyEmail","fCustom1Label","fCustom1","fCustom2Label","fCustom2","fNote","fGroup"];
 function saveCoverDraft(){
   try{const d={};COVER_FIELDS.forEach(id=>{const el=document.getElementById(id);if(el)d[id]=el.value;});d._style=typeof coverStyle!=="undefined"?coverStyle:"normal";localStorage.setItem("uiuCoverDraftV1",JSON.stringify(d));}catch(e){}
 }
