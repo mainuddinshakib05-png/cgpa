@@ -27,6 +27,9 @@
   const setAdminStatus = (message, type = "") => status("adminLoginStatus", message, type);
   const setPublishStatus = (message, type = "") => status("routinePublishStatus", message, type);
   const describeServiceError = error => {
+    if (/failed to fetch|networkerror|load failed/i.test(error?.message || "")) {
+      return "Could not reach the routine service. It may be paused or your connection dropped — please try again in a minute. CGPA, cover page, reminders and games still work.";
+    }
     if (/invalid login credentials/i.test(error?.message || "")) {
       return "Supabase Auth rejected the email/password. This login does not create an account: create or reset the admin user in this project's Authentication → Users, then retry. Never add the password to site code.";
     }
@@ -97,6 +100,11 @@
     setCatalogStatus(`${data.semester || "Current semester"} · ${state.catalog.length} courses · updated ${new Date(data.updated_at).toLocaleDateString()}`, "ok");
   }
 
+  window.retryRoutineCatalog = async () => {
+    setCatalogStatus("Reconnecting to the semester routine service…");
+    try { await ensureSession(); await loadCatalog(); }
+    catch (error) { setCatalogStatus(describeServiceError(error), "warn"); }
+  };
   window.updateRoutineFacultyOptions = () => {
     const course = state.catalog.find(item => item.code === el("routineCourse").value);
     const faculty = el("routineFaculty");
@@ -381,7 +389,7 @@
       return true;
     } catch (error) {
       console.error("Administrator authorization check failed:", error);
-      setAdminStatus(`Could not verify administrator access: ${error.message}`, "warn");
+      setAdminStatus(`Could not verify administrator access: ${describeServiceError(error)}`, "warn");
       el("adminLoginPanel").hidden = false; el("adminDashboard").hidden = true;
       return false;
     }
@@ -492,7 +500,7 @@
       window.renderRoutineResults();
     } catch (error) {
       console.error("Routine generation failed:", error);
-      setPlannerStatus(`Could not generate routines: ${error.message}`, "warn");
+      setPlannerStatus(`Could not generate routines: ${describeServiceError(error)}`, "warn");
     }
   };
   window.renderRoutineResults = () => {
@@ -515,7 +523,11 @@
   };
   window.printRoutineResults = () => {
     if (!state.results.length) { alert("Generate a routine first."); return; }
+    document.body.classList.add("print-routine");
+    const cleanup = () => { document.body.classList.remove("print-routine"); window.removeEventListener("afterprint", cleanup); };
+    window.addEventListener("afterprint", cleanup);
     window.print();
+    setTimeout(cleanup, 1000);
   };
 
   async function initialize() {
@@ -547,7 +559,7 @@
       state.catalogPoll = setInterval(() => {
         void loadCatalog().catch(error => {
           console.error("Routine catalog refresh failed:", error);
-          setCatalogStatus(`Could not check for a newer routine: ${error.message}`, "warn");
+          setCatalogStatus(`Could not check for a newer routine: ${describeServiceError(error)}`, "warn");
         });
       }, 60000);
       const { data: { session }, error } = await client.auth.getSession();
