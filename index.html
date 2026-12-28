@@ -759,6 +759,7 @@ body.dark-theme{background:radial-gradient(ellipse 70% 50% at 15% 5%,rgba(99,102
       <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
         <div style="flex:1;min-width:160px"><label style="display:block;font-size:.72rem;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">Label This Result</label><input class="inp" id="historyLabel" placeholder="e.g. Spring 2026"></div>
         <button class="btn btn-primary btn-sm" style="height:35px" onclick="saveSemesterToHistory()">💾 Save Current Result</button>
+        <button class="btn btn-ghost btn-sm" style="height:35px" onclick="exportHistoryCsv()">⬇ Export CSV</button>
       </div>
       <div id="history-area" style="margin-top:14px"></div>
     </div>
@@ -811,6 +812,22 @@ body.dark-theme{background:radial-gradient(ellipse 70% 50% at 15% 5%,rgba(99,102
         <div><label style="display:block;font-size:.72rem;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">Waiver / Scholarship %</label><input class="inp" id="tuiWaiver" type="number" min="0" max="100" step="1" value="0" oninput="calcTuition()"></div>
       </div>
       <div id="tuition-result" style="margin-top:14px"></div>
+    </div>
+  </div>
+
+  <div class="block" style="margin-top:8px">
+    <div class="block-head"><div class="block-title">🔁 Percentage ⇄ Grade &amp; Calculator</div><span class="cnt-badge">New</span></div>
+    <div style="padding:16px 20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px">
+      <div>
+        <label style="display:block;font-size:.72rem;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">Percentage (%)</label>
+        <input class="inp" id="pctInput" type="number" min="0" max="100" step="0.5" placeholder="e.g. 86" oninput="convertPct()">
+        <div id="pctResult" style="margin-top:10px;font-size:.9rem;line-height:1.6"></div>
+      </div>
+      <div>
+        <label style="display:block;font-size:.72rem;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">Quick Calculator</label>
+        <input class="inp" id="calcInput" placeholder="e.g. (42+35)/2*100" oninput="quickCalc()">
+        <div id="calcResult" style="margin-top:10px;font-size:.9rem;line-height:1.6"></div>
+      </div>
     </div>
   </div>
 
@@ -885,7 +902,20 @@ body.dark-theme{background:radial-gradient(ellipse 70% 50% at 15% 5%,rgba(99,102
               <input id="citeSource" class="inp" placeholder="Publisher / journal / website (optional)" oninput="makeCitation()">
             </div>
             <div id="citeResult" style="font-size:.82rem;margin-top:10px;line-height:1.6"></div>
-            <button class="btn btn-ghost btn-sm" style="margin-top:8px" onclick="copyCitation()">📋 Copy reference</button><div style="font-size:.68rem;color:var(--muted);line-height:1.5;margin-top:11px">Tip: In the print window choose <b>Save as PDF</b>, paper size <b>A4</b>, and turn off browser headers/footers if they appear.</div>
+            <button class="btn btn-ghost btn-sm" style="margin-top:8px" onclick="copyCitation()">📋 Copy reference</button>
+            <div style="font:700 .85rem Outfit;margin-top:16px">🔤 Text Tools</div>
+            <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:8px">
+              <button class="btn btn-ghost btn-sm" onclick="textTool('title')">Title Case</button>
+              <button class="btn btn-ghost btn-sm" onclick="textTool('upper')">UPPERCASE</button>
+              <button class="btn btn-ghost btn-sm" onclick="textTool('lower')">lowercase</button>
+              <button class="btn btn-ghost btn-sm" onclick="textTool('clean')">Fix spacing</button>
+              <button class="btn btn-ghost btn-sm" onclick="textTool('copy')">📋 Copy text</button>
+            </div>
+            <div style="font-size:.72rem;color:var(--muted);margin-top:6px">Uporer Word Counter box-er text-e kaj korbe.</div>
+            <div style="font:700 .85rem Outfit;margin-top:16px">🖼️ Image Compressor</div>
+            <div style="font-size:.75rem;color:var(--muted);margin:6px 0">Assignment upload-er jonno boro chobi chhoto koro — browser-ei hoy, upload hoy na.</div>
+            <input id="imgFile" class="inp" type="file" accept="image/*" onchange="compressImage(this)">
+            <div id="imgResult" style="font-size:.82rem;margin-top:8px;line-height:1.6"></div><div style="font-size:.68rem;color:var(--muted);line-height:1.5;margin-top:11px">Tip: In the print window choose <b>Save as PDF</b>, paper size <b>A4</b>, and turn off browser headers/footers if they appear.</div>
           </div>
         </div>
 
@@ -967,6 +997,7 @@ body.dark-theme{background:radial-gradient(ellipse 70% 50% at 15% 5%,rgba(99,102
             <button class="btn btn-ghost btn-sm" onclick="pomoSet(50,10)">50 / 10</button>
           </div>
           <div style="font-size:.72rem;color:var(--muted);margin-top:10px">Focus sesh hole nijei break shuru hobe. Tab bodlaleo timer thik thakbe.</div>
+          <div id="pomoWeek" style="margin-top:14px"></div>
         </div>
       </div>
       <div class="block">
@@ -1195,6 +1226,10 @@ body.dark-theme{background:radial-gradient(ellipse 70% 50% at 15% 5%,rgba(99,102
           <button class="btn btn-primary btn-sm" onclick="addManualClass()">＋ Add class</button>
         </div>
         <div id="manualMsg" style="font-size:.8rem;margin-top:8px"></div>
+        <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+          <button class="btn btn-ghost btn-sm" onclick="copyManualRoutine()">📋 Copy routine</button>
+          <button class="btn btn-ghost btn-sm" onclick="downloadManualRoutine()">⬇ Download .txt</button>
+        </div>
         <div id="manualRoutine" style="margin-top:12px"></div>
       </div>
     </div>
@@ -2073,7 +2108,7 @@ function pomoDraw(){
 function pomoTick(){
   pomo.remaining=(pomo.endAt-Date.now())/1000;
   if(pomo.remaining<=0){
-    if(pomo.mode==="focus"){pomo.sessions++;try{localStorage.setItem("uiuPomoSessions",pomo.sessions);const today=new Date().toDateString();const rec=JSON.parse(localStorage.getItem("uiuPomoToday")||"{}");localStorage.setItem("uiuPomoToday",JSON.stringify({date:today,count:(rec.date===today?rec.count||0:0)+1}));}catch(e){}pomo.mode="break";pomo.remaining=pomo.breakMin*60;}
+    if(pomo.mode==="focus"){pomo.sessions++;try{localStorage.setItem("uiuPomoSessions",pomo.sessions);const today=new Date().toDateString();const rec=JSON.parse(localStorage.getItem("uiuPomoToday")||"{}");localStorage.setItem("uiuPomoToday",JSON.stringify({date:today,count:(rec.date===today?rec.count||0:0)+1}));const log=JSON.parse(localStorage.getItem("uiuPomoLog")||"{}");log[today]=(log[today]||0)+1;localStorage.setItem("uiuPomoLog",JSON.stringify(log));if(typeof pomoWeekDraw==="function")pomoWeekDraw();}catch(e){}pomo.mode="break";pomo.remaining=pomo.breakMin*60;}
     else{pomo.mode="focus";pomo.remaining=pomo.focusMin*60;}
     pomo.endAt=Date.now()+pomo.remaining*1000;
     if("Notification" in window&&Notification.permission==="granted")new Notification(pomo.mode==="break"?"Focus done! Break time ☕":"Break over — focus time 🎯");
@@ -2219,7 +2254,7 @@ function removeManualClass(i){
   renderManualRoutine();
 }
 /* Backup / restore / share */
-const BACKUP_KEYS=["uiuCgpaDraftV1","uiuSemesterHistory","uiuDeadlineReminders","uiuCoverDraftV1","uiuFlashcards","uiuQuickNotes","uiuManualRoutine","uiuPomoSessions","uiuTheme"];
+const BACKUP_KEYS=["uiuCgpaDraftV1","uiuSemesterHistory","uiuDeadlineReminders","uiuCoverDraftV1","uiuFlashcards","uiuQuickNotes","uiuManualRoutine","uiuPomoSessions","uiuPomoLog","uiuPomoToday","uiuTheme"];
 function backupData(){
   const data={app:"UIU Academic Toolkit",version:1,exportedAt:new Date().toISOString(),items:{}};
   BACKUP_KEYS.forEach(k=>{const v=localStorage.getItem(k);if(v!==null)data.items[k]=v;});
@@ -2243,10 +2278,84 @@ function shareSite(){
   else if(navigator.clipboard){navigator.clipboard.writeText(text).then(()=>{const m=document.getElementById("backupMsg");if(m)m.textContent="✓ Link copy hoyeche — bondhuder pathiye dao.";}).catch(()=>{});}
 }
 
+
+/* ===== Batch 6: converter, calculator, text tools, image compressor, pomo week, exports ===== */
+function convertPct(){
+  const out=document.getElementById("pctResult");if(!out)return;
+  const v=parseFloat(document.getElementById("pctInput")?.value);
+  if(!Number.isFinite(v)){out.innerHTML='<span style="color:var(--muted)">Percentage dile letter grade ar grade point dekhabe.</span>';return;}
+  const p=Math.min(100,Math.max(0,v)),g=GRADES.find(x=>p>=x.lo)||GRADES[GRADES.length-1];
+  out.innerHTML=`<strong style="font-size:1.3rem;color:${col(g.gp)}">${g.l}</strong> · GP <strong>${g.gp.toFixed(2)}</strong> · ${g.label}`;
+}
+function quickCalc(){
+  const out=document.getElementById("calcResult");if(!out)return;
+  const expr=(document.getElementById("calcInput")?.value||"").trim();
+  if(!expr){out.innerHTML='<span style="color:var(--muted)">+ − × ÷ ar bracket diye hisab likho.</span>';return;}
+  if(!/^[0-9+\-*/().\s%]+$/.test(expr)){out.innerHTML='<span style="color:#f87171">Shudhu number ar + - * / ( ) % use kora jabe.</span>';return;}
+  try{
+    const val=Function('"use strict";return('+expr.replace(/%/g,"/100")+')')();
+    out.innerHTML=Number.isFinite(val)?`= <strong style="font-size:1.2rem">${Math.round(val*10000)/10000}</strong>`:'<span style="color:#f87171">Hisab ta thik nai.</span>';
+  }catch(e){out.innerHTML='<span style="color:#f87171">Hisab ta thik nai.</span>';}
+}
+function textTool(mode){
+  const ta=document.getElementById("wordText");if(!ta)return;
+  if(mode==="copy"){if(navigator.clipboard)navigator.clipboard.writeText(ta.value).catch(()=>{});return;}
+  if(mode==="title")ta.value=ta.value.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());
+  else if(mode==="upper")ta.value=ta.value.toUpperCase();
+  else if(mode==="lower")ta.value=ta.value.toLowerCase();
+  else if(mode==="clean")ta.value=ta.value.replace(/[ \t]+/g," ").replace(/\n{3,}/g,"\n\n").trim();
+  countWords();
+}
+function compressImage(input){
+  const file=input.files&&input.files[0],out=document.getElementById("imgResult");
+  if(!file||!out)return;
+  const img=new Image(),url=URL.createObjectURL(file);
+  img.onload=()=>{
+    const max=1600,scale=Math.min(1,max/Math.max(img.width,img.height));
+    const canvas=document.createElement("canvas");
+    canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);
+    canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
+    canvas.toBlob(blob=>{
+      URL.revokeObjectURL(url);
+      if(!blob){out.textContent="⚠️ Compress kora jay nai.";return;}
+      const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="compressed-"+file.name.replace(/\.[^.]+$/,"")+".jpg";
+      a.textContent="⬇ Download compressed image";a.className="btn btn-primary btn-sm";a.style.display="inline-block";
+      out.innerHTML=`Original ${(file.size/1024).toFixed(0)} KB → <strong>${(blob.size/1024).toFixed(0)} KB</strong> (${canvas.width}×${canvas.height})<br>`;
+      out.appendChild(a);
+    },"image/jpeg",0.82);
+  };
+  img.onerror=()=>{URL.revokeObjectURL(url);out.textContent="⚠️ Chobi ta pora jay nai.";};
+  img.src=url;
+}
+function pomoWeekDraw(){
+  const el=document.getElementById("pomoWeek");if(!el)return;
+  let log={};try{log=JSON.parse(localStorage.getItem("uiuPomoLog")||"{}");}catch(e){}
+  const days=[];for(let i=6;i>=0;i--){const d=new Date(Date.now()-i*86400000);days.push({label:d.toLocaleDateString("en-GB",{weekday:"narrow"}),count:log[d.toDateString()]||0});}
+  const max=Math.max(1,...days.map(d=>d.count));
+  el.innerHTML='<div style="font:700 .75rem Outfit;color:var(--muted);margin-bottom:8px">LAST 7 DAYS FOCUS</div><div style="display:flex;gap:8px;align-items:flex-end;justify-content:center;height:64px">'+
+    days.map(d=>`<div style="text-align:center"><div style="font-size:.7rem;color:var(--muted)">${d.count||""}</div><div style="width:26px;height:${Math.max(4,d.count/max*42)}px;background:linear-gradient(180deg,#f58220,#fbbf24);border-radius:6px 6px 2px 2px;margin:2px auto"></div><div style="font-size:.7rem;color:var(--muted)">${d.label}</div></div>`).join("")+"</div>";
+}
+function manualRoutineText(){
+  return MAN_DAYS.map(day=>{
+    const items=manualClasses.filter(c=>c.day===day).sort((a,b)=>a.start.localeCompare(b.start));
+    return items.length?day+"\n"+items.map(c=>`  ${c.start}-${c.end}  ${c.course}${c.room?" (Room "+c.room+")":""}`).join("\n"):"";
+  }).filter(Boolean).join("\n\n")||"No classes added yet.";
+}
+function copyManualRoutine(){if(navigator.clipboard)navigator.clipboard.writeText(manualRoutineText()).catch(()=>{});const m=document.getElementById("manualMsg");if(m)m.innerHTML='<span style="color:#34d399">✓ Routine copy hoyeche</span>';}
+function downloadManualRoutine(){
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([manualRoutineText()],{type:"text/plain"}));a.download="my-routine.txt";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+function exportHistoryCsv(){
+  let hist=[];try{hist=JSON.parse(localStorage.getItem("uiuSemesterHistory")||"[]");}catch(e){}
+  const rows=[["Label","Semester CGPA","Cumulative CGPA","Credits"],...(Array.isArray(hist)?hist:[]).map(h=>[h.label||"",h.semesterCgpa??"",h.cumulativeCgpa??"",h.credits??""])];
+  const csv=rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(",")).join("\n");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="cgpa-history.csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+
 document.getElementById("grade-ref").innerHTML=GRADES.map(g=>`<tr><td><strong>${g.l}</strong></td><td><span class="gp-pill" style="background:${col(g.gp)}1a;color:${col(g.gp)}">${g.gp.toFixed(2)}</span></td><td>${g.lo} – ${g.hi}</td><td style="color:${col(g.gp)}">${g.label}</td></tr>`).join("");
 if(!restoreCgpaDraft()){addRegCourse();addRegCourse();addRegCourse();renderRet();}
 cgpaDraftReady=true;
-showInputWarnings();calcMarksGrade();calcAttendance();calcFinalNeeded();calcTargetPlan();renderHistory();restoreCoverDraft();updateCover();pomoDraw();flashDraw();renderTodayStrip();calcTuition();makeCitation();planStudy();renderManualRoutine();{const q=document.getElementById("quickNotes");if(q)q.value=localStorage.getItem("uiuQuickNotes")||"";}
+showInputWarnings();calcMarksGrade();calcAttendance();calcFinalNeeded();calcTargetPlan();renderHistory();restoreCoverDraft();updateCover();pomoDraw();flashDraw();renderTodayStrip();calcTuition();makeCitation();planStudy();renderManualRoutine();convertPct();quickCalc();pomoWeekDraw();{const q=document.getElementById("quickNotes");if(q)q.value=localStorage.getItem("uiuQuickNotes")||"";}
 
 /* Initial cover preview */
 try{updateCover();}catch(err){console.error("Cover initialization error:",err);}
