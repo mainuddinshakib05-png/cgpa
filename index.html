@@ -9,6 +9,7 @@
 <meta property="og:title" content="UIU Academic Toolkit">
 <meta property="og:description" content="CGPA calculator, assignment cover generator, class routine planner, reminders and quick games for UIU students.">
 <meta property="og:type" content="website">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f58220'/%3E%3Ctext x='32' y='44' font-family='Arial' font-size='34' font-weight='bold' fill='white' text-anchor='middle'%3EU%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
@@ -646,6 +647,10 @@ body.dark-theme{background:radial-gradient(ellipse 70% 50% at 15% 5%,rgba(99,102
     <div class="scroll-cue"><span></span> YOUR TOOLS ARE JUST BELOW</div>
   </section>
 
+  <section class="tool-directory" style="padding-bottom:0">
+      <div class="directory-heading"><span class="hub-label">TODAY</span><h2>Your semester at a glance</h2></div>
+      <div class="tool-grid" id="todayStrip"></div>
+    </section>
   <section class="tool-directory" id="toolDirectory" aria-labelledby="directoryTitle">
     <div class="directory-heading">
       <span class="hub-label">YOUR STUDENT TOOLKIT</span>
@@ -655,7 +660,7 @@ body.dark-theme{background:radial-gradient(ellipse 70% 50% at 15% 5%,rgba(99,102
     <div class="tool-grid">
       <button class="tool-card" type="button" onclick="showView('cgpa')">
         <span class="tool-icon" aria-hidden="true">◎</span>
-        <span class="tool-card-copy"><strong>CGPA Calculator</strong><span>Semester grades, retakes, target planning, and marks-to-grade — auto-saved on your device.</span></span>
+        <span class="tool-card-copy"><strong>CGPA Calculator</strong><span>CGPA, retakes, target, marks-to-grade, attendance and final-exam planner — auto-saved.</span></span>
         <span class="tool-card-arrow" aria-hidden="true">↗</span>
       </button>
       <button class="tool-card" type="button" onclick="showView('cover')">
@@ -670,7 +675,7 @@ body.dark-theme{background:radial-gradient(ellipse 70% 50% at 15% 5%,rgba(99,102
       </button>
       <button class="tool-card" type="button" onclick="showView('reminder')">
         <span class="tool-icon" aria-hidden="true">◷</span>
-        <span class="tool-card-copy"><strong>Study Reminders</strong><span>Keep track of upcoming academic tasks and deadlines.</span></span>
+        <span class="tool-card-copy"><strong>Study Reminders</strong><span>Deadlines, countdowns, Pomodoro focus timer and flashcards.</span></span>
         <span class="tool-card-arrow" aria-hidden="true">↗</span>
       </button>
       <button class="tool-card" type="button" onclick="showView('games')">
@@ -707,6 +712,14 @@ body.dark-theme{background:radial-gradient(ellipse 70% 50% at 15% 5%,rgba(99,102
     <div id="credit-warning" class="warning-box"></div>
     <div style="overflow-x:auto"><table class="tbl"><thead><tr><th style="width:36px">#</th><th>Course Name <span class="hide-sm">(optional)</span></th><th style="width:92px">Credits</th><th style="width:130px">Grade</th><th style="width:58px">GP</th><th style="width:36px"></th></tr></thead><tbody id="reg-body"></tbody></table></div>
     <button class="add-row" onclick="addRegCourse()">＋ Add another course</button>
+    <div style="padding:0 14px 14px">
+      <button class="btn btn-ghost btn-sm" onclick="document.getElementById('bulkImport').style.display=document.getElementById('bulkImport').style.display==='none'?'block':'none'">📋 Paste course list</button>
+      <div id="bulkImport" style="display:none;margin-top:10px">
+        <textarea id="bulkCourses" class="inp" rows="4" placeholder="One course per line:  CSE 111, 3, A&#10;MAT 101, 3, B+&#10;PHY 101 Lab, 1, A-" style="width:100%;resize:vertical"></textarea>
+        <button class="btn btn-primary btn-sm" style="margin-top:8px" onclick="importBulkCourses()">Add these courses</button>
+        <span id="bulkMsg" style="font-size:.75rem;color:var(--muted);margin-left:8px"></span>
+      </div>
+    </div>
   </div>
 
   <div class="policy-box"><span class="policy-icon">🔄</span><span><strong>Retake Policy:</strong> Enter the course name, credit hours, your <em>old (original)</em> grade and the <em>new (retake)</em> grade below. Only the <strong>new grade</strong> will count toward your final CGPA.</span></div>
@@ -756,6 +769,32 @@ body.dark-theme{background:radial-gradient(ellipse 70% 50% at 15% 5%,rgba(99,102
     </div>
   </div>
 
+
+  <div class="block" style="margin-top:8px">
+    <div class="block-head"><div class="block-title">🙋 Attendance Calculator</div><span class="cnt-badge">New</span></div>
+    <div style="padding:16px 20px">
+      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px">
+        <div><label style="display:block;font-size:.72rem;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">Classes Attended</label><input class="inp" id="attDone" type="number" min="0" step="1" placeholder="e.g. 18" oninput="calcAttendance()"></div>
+        <div><label style="display:block;font-size:.72rem;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">Classes Held</label><input class="inp" id="attTotal" type="number" min="0" step="1" placeholder="e.g. 24" oninput="calcAttendance()"></div>
+        <div><label style="display:block;font-size:.72rem;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">Target %</label><input class="inp" id="attTarget" type="number" min="1" max="100" step="1" value="75" oninput="calcAttendance()"></div>
+      </div>
+      <div id="attendance-result" style="margin-top:14px"></div>
+    </div>
+  </div>
+
+  <div class="block" style="margin-top:8px">
+    <div class="block-head"><div class="block-title">🏁 Final Exam Marks Needed</div><span class="cnt-badge">New</span></div>
+    <div style="padding:16px 20px">
+      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px">
+        <div><label style="display:block;font-size:.72rem;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">Marks So Far (of 100)</label><input class="inp" id="finCurrent" type="number" min="0" max="100" step="0.5" placeholder="e.g. 42" oninput="calcFinalNeeded()"></div>
+        <div><label style="display:block;font-size:.72rem;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">Final Exam Weight (marks)</label><input class="inp" id="finWeight" type="number" min="1" max="100" step="1" value="40" oninput="calcFinalNeeded()"></div>
+        <div><label style="display:block;font-size:.72rem;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">Target Total %</label><input class="inp" id="finTarget" type="number" min="0" max="100" step="1" value="90" oninput="calcFinalNeeded()"></div>
+      </div>
+      <div style="margin-top:10px;font-size:.75rem;color:var(--muted)">Example: quiz + mid + assignment theke 60-er moddhe 42 pele, final 40 marks hole "Marks So Far" = 42, weight = 40.</div>
+      <div id="final-needed-result" style="margin-top:14px"></div>
+    </div>
+  </div>
+
   <div class="block" style="margin-top:8px">
     <div class="block-head"><div class="block-title">📊 UIU Grading Reference</div></div>
     <div style="overflow-x:auto;padding:0 4px 4px"><table class="grade-tbl"><thead><tr><th>Letter Grade</th><th>Grade Point</th><th>Marks (%)</th><th>Assessment</th></tr></thead><tbody id="grade-ref"></tbody></table></div>
@@ -782,6 +821,7 @@ body.dark-theme{background:radial-gradient(ellipse 70% 50% at 15% 5%,rgba(99,102
             </div>
 
             <div class="form-grid">
+              <div class="field"><label>Document Type</label><select id="fDocType" class="inp" onchange="updateCover()"><option>Assignment</option><option>Lab Report</option><option>Project Report</option><option>Internship Report</option><option>Term Paper</option></select></div>
               <div class="field"><label>Assignment No.</label><input id="fAssign" value="01" placeholder="01, 02, 03..." oninput="updateCover()"></div>
               <div class="field"><label>Department</label><input id="fDept" value="CSE" oninput="updateCover()"></div>
                             <div class="field"><label>Course Name</label><input id="fCourse" value=" " oninput="updateCover()"></div>
@@ -817,7 +857,7 @@ body.dark-theme{background:radial-gradient(ellipse 70% 50% at 15% 5%,rgba(99,102
               <button class="btn btn-primary" onclick="printCoverPage()">🖨️ Print / Save as PDF</button>
               <button class="btn btn-ghost" onclick="resetCover()">↺ Reset</button>
             </div>
-            <div style="font-size:.68rem;color:var(--muted);line-height:1.5;margin-top:11px">Tip: In the print window choose <b>Save as PDF</b>, paper size <b>A4</b>, and turn off browser headers/footers if they appear.</div>
+            <div style="font:700 .85rem Outfit;margin-top:16px">✍️ Word Counter</div><textarea id="wordText" class="inp" rows="4" placeholder="Paste your assignment text here..." style="width:100%;resize:vertical;margin-top:8px" oninput="countWords()"></textarea><div id="wordResult" style="font-size:.8rem;color:var(--muted);margin-top:8px">0 words · 0 characters · 0 min read</div><div style="font-size:.68rem;color:var(--muted);line-height:1.5;margin-top:11px">Tip: In the print window choose <b>Save as PDF</b>, paper size <b>A4</b>, and turn off browser headers/footers if they appear.</div>
           </div>
         </div>
 
@@ -882,6 +922,39 @@ body.dark-theme{background:radial-gradient(ellipse 70% 50% at 15% 5%,rgba(99,102
           Your reminders are stored in this browser. For notifications while the website is completely closed,
           the project needs a <b>Push Notification + Service Worker + server/backend</b> setup.
           This version prepares the reminder schedule and uses browser notifications while the app is active.
+        </div>
+      </div>
+    </div>
+
+    <div class="reminder-grid" style="margin-top:14px">
+      <div class="block">
+        <div class="block-head"><div class="block-title">🍅 Pomodoro Focus Timer</div><span class="cnt-badge" id="pomoCount">0 sessions</span></div>
+        <div style="padding:18px;text-align:center">
+          <div id="pomoMode" style="font:700 .8rem Outfit;color:var(--muted);letter-spacing:.08em">FOCUS</div>
+          <div id="pomoTime" style="font:800 clamp(3rem,9vw,4.4rem) Outfit;line-height:1.1">25:00</div>
+          <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px">
+            <button class="btn btn-primary btn-sm" id="pomoToggle" onclick="pomoToggle()">▶ Start focus</button>
+            <button class="btn btn-ghost btn-sm" onclick="pomoReset()">↺ Reset</button>
+            <button class="btn btn-ghost btn-sm" onclick="pomoSet(25,5)">25 / 5</button>
+            <button class="btn btn-ghost btn-sm" onclick="pomoSet(50,10)">50 / 10</button>
+          </div>
+          <div style="font-size:.72rem;color:var(--muted);margin-top:10px">Focus sesh hole nijei break shuru hobe. Tab bodlaleo timer thik thakbe.</div>
+        </div>
+      </div>
+      <div class="block">
+        <div class="block-head"><div class="block-title">🃏 Flashcards</div><span class="cnt-badge" id="flashCount">0 cards</span></div>
+        <div style="padding:15px">
+          <textarea id="flashInput" class="inp" rows="3" placeholder="One card per line:  Question | Answer" style="width:100%;resize:vertical"></textarea>
+          <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+            <button class="btn btn-primary btn-sm" onclick="saveFlashcards()">Save cards</button>
+            <button class="btn btn-ghost btn-sm" onclick="flashShuffle()">🔀 Shuffle</button>
+          </div>
+          <button id="flashCard" class="btn btn-ghost" style="width:100%;min-height:96px;margin-top:12px;font-size:1rem;white-space:normal" onclick="flashFlip()">Cards save kore ekhane tap koro — answer dekhte abar tap</button>
+          <div style="display:flex;gap:8px;justify-content:center;margin-top:8px">
+            <button class="btn btn-ghost btn-sm" onclick="flashMove(-1)">← Prev</button>
+            <span id="flashPos" style="font-size:.8rem;color:var(--muted);align-self:center">0 / 0</span>
+            <button class="btn btn-ghost btn-sm" onclick="flashMove(1)">Next →</button>
+          </div>
         </div>
       </div>
     </div>
@@ -1156,6 +1229,7 @@ function showView(view){
   window.currentAppView=view;
   window.scrollTo({top:0,behavior:"smooth"});
   if(view==="cover")updateCover();
+  if(view==="home"&&typeof renderTodayStrip==="function")renderTodayStrip();
   if(typeof trackSiteActivity==="function"){if(view==="routine")void trackSiteActivity("routine",true);else if(view!=="admin")void trackSiteActivity(view,true);}
   if(view==="admin"&&typeof refreshAdminAccess==="function")void refreshAdminAccess();
 }
@@ -1205,10 +1279,12 @@ function groupRows(rows){
   return rows.filter(r=>r[0]&&r[1]).map(r=>`<div class="info-row"><div class="info-label">${escapeHTML(r[0])}</div><div class="info-value">${escapeHTML(r[1])}</div></div>`).join("");
 }
 function updateCover(){
+  saveCoverDraft();
   const rawAssign=(val("fAssign")||"01").trim();
   const digits=rawAssign.replace(/[^0-9]/g,"");
   const assignNumber=digits ? String(parseInt(digits,10)).padStart(2,"0") : "01";
-  const assign=`Assignment - ${assignNumber}`;
+  const docType=val("fDocType")||"Assignment";
+  const assign=docType==="Assignment"?`Assignment - ${assignNumber}`:docType;
   const safeWideLogo=(typeof UIU_WIDE_LOGO!=="undefined"&&UIU_WIDE_LOGO)?UIU_WIDE_LOGO:UIU_CREST;
   const dept=val("fDept")||"CSE";
   const semester=val("fSemester");
@@ -1311,6 +1387,8 @@ function resetCover(){
     fCustom1Label:"",fCustom1:"",fCustom2Label:"",fCustom2:"",fNote:""
   };
   Object.entries(defaults).forEach(([id,v])=>{const el=document.getElementById(id);if(el)el.value=v;});
+  const dt=document.getElementById("fDocType");if(dt)dt.value="Assignment";
+  try{localStorage.removeItem("uiuCoverDraftV1");}catch(e){}
   setCoverStyle("normal");
 }
 
@@ -1852,10 +1930,137 @@ let reactionState='idle',reactionStartTime=0,reactionTimer=null,reactionBestVal=
 
 try{reset2048();snakeDraw();breakoutReset();flappyStart();flappy.running=false;flappy.started=false;flappyDraw();memoryReset();tttReset();mineReset();colorDraw();reactionStart();clearTimeout(reactionTimer);reactionState='idle';document.getElementById('reactionBox').textContent='CLICK TO START';requestAnimationFrame(breakoutTick);requestAnimationFrame(flappyLoop);trapStart();}catch(err){console.error('Game initialization error:',err);}
 
+
+/* ===== Study tools: attendance, final-exam, bulk import, pomodoro, flashcards, word counter, today strip ===== */
+function calcAttendance(){
+  const out=document.getElementById("attendance-result");if(!out)return;
+  const done=parseFloat(document.getElementById("attDone")?.value),total=parseFloat(document.getElementById("attTotal")?.value),target=parseFloat(document.getElementById("attTarget")?.value);
+  if(!Number.isFinite(done)||!Number.isFinite(total)||total<=0){out.innerHTML='<div style="font-size:.82rem;color:var(--muted)">Attended ar held class dile percentage, koyta miss kora jabe, ar target-e pouchate koyta class lagbe dekhabe.</div>';return;}
+  if(done<0||done>total){out.innerHTML='<div class="warning-box" style="display:block">⚠️ Attended cannot be more than classes held.</div>';return;}
+  const pct=done/total*100,t=(Number.isFinite(target)&&target>0&&target<=100)?target:75;
+  let line;
+  if(pct>=t){
+    const canMiss=t>=100?0:Math.floor((done*100/t)-total);
+    line=`✅ Target ${t}% er upore acho. Aro <strong>${Math.max(0,canMiss)}</strong> class miss korleo ${t}% thakbe.`;
+  }else{
+    const need=t>=100?Infinity:Math.ceil((t*total-100*done)/(100-t));
+    line=`⚠️ Target ${t}% pete next <strong>${need}</strong> class tana attend korte hobe.`;
+  }
+  out.innerHTML=`<div class="result-card" style="padding:20px 16px;margin-bottom:0"><div class="cgpa-num" style="font-size:clamp(2.2rem,7vw,3.2rem)">${pct.toFixed(1)}%</div><div style="font-size:.86rem;color:var(--muted);margin-top:6px">${line}</div></div>`;
+}
+function calcFinalNeeded(){
+  const out=document.getElementById("final-needed-result");if(!out)return;
+  const cur=parseFloat(document.getElementById("finCurrent")?.value),w=parseFloat(document.getElementById("finWeight")?.value),target=parseFloat(document.getElementById("finTarget")?.value);
+  if(!Number.isFinite(cur)||!Number.isFinite(w)||w<=0||!Number.isFinite(target)){out.innerHTML='<div style="font-size:.82rem;color:var(--muted)">Marks so far, final weight ar target dile final-e koto lagbe dekhabe.</div>';return;}
+  const need=target-cur, maxTotal=cur+w;
+  const gradeFor=p=>GRADES.find(g=>p>=g.lo)||GRADES[GRADES.length-1];
+  let msg;
+  if(need<=0)msg=`🎉 Target already secured — final-e 0 peleo ${target}% hoye jabe.`;
+  else if(need>w)msg=`⚠️ ${target}% possible na — final-e full ${w} peleo total hobe ${maxTotal.toFixed(1)}% (${gradeFor(maxTotal).l}).`;
+  else msg=`Final-e <strong>${Math.ceil(need*2)/2}</strong> / ${w} marks lagbe (${(need/w*100).toFixed(0)}% of the final) to reach ${target}% (${gradeFor(target).l}).`;
+  out.innerHTML=`<div class="result-card" style="padding:20px 16px;margin-bottom:0"><div style="font-size:.95rem">${msg}</div><div style="font-size:.8rem;color:var(--muted);margin-top:6px">Best possible total: ${maxTotal.toFixed(1)}% (${gradeFor(maxTotal).l} · ${gradeFor(maxTotal).gp.toFixed(2)})</div></div>`;
+}
+function importBulkCourses(){
+  const text=document.getElementById("bulkCourses")?.value||"",msg=document.getElementById("bulkMsg");
+  let added=0,skipped=0;
+  text.split(/\n/).map(l=>l.trim()).filter(Boolean).forEach(line=>{
+    const parts=line.split(/[,;\t]/).map(x=>x.trim());
+    if(parts.length<3){skipped++;return;}
+    const grade=parts[parts.length-1].toUpperCase().replace(/\s+/g,"");
+    const credit=parseFloat(parts[parts.length-2]);
+    const name=parts.slice(0,-2).join(", ");
+    if(!GRADES.some(g=>g.l===grade)||!Number.isFinite(credit)||credit<=0||credit>3){skipped++;return;}
+    regRows.push({id:"r"+(++uid),name:name.slice(0,80),credit,grade});added++;
+  });
+  if(added){renderReg();clearResult();showInputWarnings();}
+  if(msg)msg.textContent=added?`✓ ${added} course added${skipped?`, ${skipped} line skipped (format: Name, Credit, Grade)`:""}`:"Kono line bojha jay nai — format: CSE 111, 3, A";
+}
+function countWords(){
+  const text=document.getElementById("wordText")?.value||"";
+  const words=(text.trim().match(/\S+/g)||[]).length;
+  const el=document.getElementById("wordResult");
+  if(el)el.textContent=`${words} words · ${text.length} characters · ${Math.max(words?1:0,Math.round(words/200))} min read`;
+}
+/* Pomodoro (timestamp-based, tab switch-eo thik) */
+let pomo={focusMin:25,breakMin:5,mode:"focus",endAt:0,remaining:25*60,running:false,timer:null,sessions:Number(localStorage.getItem("uiuPomoSessions")||0)};
+function pomoDraw(){
+  const t=document.getElementById("pomoTime");if(!t)return;
+  const sec=Math.max(0,Math.ceil(pomo.remaining));
+  t.textContent=String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0");
+  document.getElementById("pomoMode").textContent=pomo.mode==="focus"?"🎯 FOCUS":"☕ BREAK";
+  document.getElementById("pomoCount").textContent=pomo.sessions+" sessions";
+  document.getElementById("pomoToggle").textContent=pomo.running?"⏸ Pause":(pomo.mode==="focus"?"▶ Start focus":"▶ Start break");
+}
+function pomoTick(){
+  pomo.remaining=(pomo.endAt-Date.now())/1000;
+  if(pomo.remaining<=0){
+    if(pomo.mode==="focus"){pomo.sessions++;try{localStorage.setItem("uiuPomoSessions",pomo.sessions);}catch(e){}pomo.mode="break";pomo.remaining=pomo.breakMin*60;}
+    else{pomo.mode="focus";pomo.remaining=pomo.focusMin*60;}
+    pomo.endAt=Date.now()+pomo.remaining*1000;
+    if("Notification" in window&&Notification.permission==="granted")new Notification(pomo.mode==="break"?"Focus done! Break time ☕":"Break over — focus time 🎯");
+  }
+  pomoDraw();
+}
+function pomoToggle(){
+  if(pomo.running){pomo.remaining=(pomo.endAt-Date.now())/1000;pomo.running=false;clearInterval(pomo.timer);}
+  else{pomo.endAt=Date.now()+pomo.remaining*1000;pomo.running=true;clearInterval(pomo.timer);pomo.timer=setInterval(pomoTick,500);}
+  pomoDraw();
+}
+function pomoReset(){pomo.running=false;clearInterval(pomo.timer);pomo.mode="focus";pomo.remaining=pomo.focusMin*60;pomoDraw();}
+function pomoSet(f,b){pomo.focusMin=f;pomo.breakMin=b;pomoReset();}
+/* Flashcards */
+let flashCards=[],flashIdx=0,flashShowAnswer=false;
+try{flashCards=JSON.parse(localStorage.getItem("uiuFlashcards")||"[]");if(!Array.isArray(flashCards))flashCards=[];}catch(e){flashCards=[]}
+function flashDraw(){
+  const card=document.getElementById("flashCard");if(!card)return;
+  document.getElementById("flashCount").textContent=flashCards.length+" cards";
+  document.getElementById("flashPos").textContent=flashCards.length?(flashIdx+1)+" / "+flashCards.length:"0 / 0";
+  card.textContent=flashCards.length?(flashShowAnswer?flashCards[flashIdx].a:flashCards[flashIdx].q):"Cards save kore ekhane tap koro — answer dekhte abar tap";
+}
+function saveFlashcards(){
+  const text=document.getElementById("flashInput")?.value||"";
+  const cards=text.split(/\n/).map(l=>l.trim()).filter(Boolean).map(l=>{
+    const i=l.indexOf("|");return i>0?{q:l.slice(0,i).trim(),a:l.slice(i+1).trim()}:null;
+  }).filter(c=>c&&c.q&&c.a);
+  if(cards.length){flashCards=cards;flashIdx=0;flashShowAnswer=false;try{localStorage.setItem("uiuFlashcards",JSON.stringify(flashCards));}catch(e){}}
+  flashDraw();
+}
+function flashFlip(){if(flashCards.length){flashShowAnswer=!flashShowAnswer;flashDraw();}}
+function flashMove(d){if(flashCards.length){flashIdx=(flashIdx+d+flashCards.length)%flashCards.length;flashShowAnswer=false;flashDraw();}}
+function flashShuffle(){flashCards.sort(()=>Math.random()-.5);flashIdx=0;flashShowAnswer=false;flashDraw();}
+/* Cover auto-save */
+const COVER_FIELDS=["fDocType","fAssign","fDept","fCourse","fCode","fSection","fSemester","fDate","fIssue","fStudent","fId","fStudentSection","fStudentDept","fBatch","fEmail","fFaculty","fDesignation","fFacultyDept","fFacultyEmail","fCustom1Label","fCustom1","fCustom2Label","fCustom2","fNote"];
+function saveCoverDraft(){
+  try{const d={};COVER_FIELDS.forEach(id=>{const el=document.getElementById(id);if(el)d[id]=el.value;});d._style=typeof coverStyle!=="undefined"?coverStyle:"normal";localStorage.setItem("uiuCoverDraftV1",JSON.stringify(d));}catch(e){}
+}
+function restoreCoverDraft(){
+  try{const d=JSON.parse(localStorage.getItem("uiuCoverDraftV1")||"null");if(!d)return;
+    COVER_FIELDS.forEach(id=>{const el=document.getElementById(id);if(el&&d[id]!==undefined)el.value=d[id];});
+    if(d._style==="attractive"||d._style==="normal")setCoverStyle(d._style);
+  }catch(e){}
+}
+/* Home today strip */
+function renderTodayStrip(){
+  const el=document.getElementById("todayStrip");if(!el)return;
+  let cgpaLine="CGPA calculate kore ekhane dekho",deadlineLine="Kono deadline nai — reminder set koro";
+  try{
+    const hist=JSON.parse(localStorage.getItem("uiuSemesterHistory")||"[]");
+    if(Array.isArray(hist)&&hist.length)cgpaLine="Last saved CGPA "+Number(hist[hist.length-1].cumulativeCgpa).toFixed(2)+" · "+(hist[hist.length-1].label||"");
+    const rems=JSON.parse(localStorage.getItem("uiuDeadlineReminders")||"[]");
+    const upcoming=(Array.isArray(rems)?rems:[]).filter(r=>new Date(r.deadline)>new Date()).sort((a,b)=>new Date(a.deadline)-new Date(b.deadline))[0];
+    if(upcoming){
+      const ms=new Date(upcoming.deadline)-Date.now(),days=Math.floor(ms/86400000),hrs=Math.floor(ms%86400000/3600000);
+      deadlineLine=upcoming.title+" — "+(days>0?days+"d "+hrs+"h baki":hrs+"h baki");
+    }
+  }catch(e){}
+  const card=(icon,title,sub,view)=>`<button class="tool-card" type="button" onclick="showView('${view}')"><span class="tool-icon" aria-hidden="true">${icon}</span><span class="tool-card-copy"><strong>${title}</strong><span>${esc(sub)}</span></span><span class="tool-card-arrow" aria-hidden="true">↗</span></button>`;
+  el.innerHTML=card("◎","My CGPA",cgpaLine,"cgpa")+card("◷","Next deadline",deadlineLine,"reminder")+card("🍅","Focus timer","25 min focus, 5 min break — Pomodoro","reminder")+card("🃏","Flashcards","Question | Answer likhe practice koro","reminder");
+}
+
 document.getElementById("grade-ref").innerHTML=GRADES.map(g=>`<tr><td><strong>${g.l}</strong></td><td><span class="gp-pill" style="background:${col(g.gp)}1a;color:${col(g.gp)}">${g.gp.toFixed(2)}</span></td><td>${g.lo} – ${g.hi}</td><td style="color:${col(g.gp)}">${g.label}</td></tr>`).join("");
 if(!restoreCgpaDraft()){addRegCourse();addRegCourse();addRegCourse();renderRet();}
 cgpaDraftReady=true;
-showInputWarnings();calcMarksGrade();calcTargetPlan();renderHistory();
+showInputWarnings();calcMarksGrade();calcAttendance();calcFinalNeeded();calcTargetPlan();renderHistory();restoreCoverDraft();updateCover();pomoDraw();flashDraw();renderTodayStrip();
 
 /* Initial cover preview */
 try{updateCover();}catch(err){console.error("Cover initialization error:",err);}
@@ -2051,7 +2256,7 @@ function renderDeadlineReminders(){
           <div class="reminder-title">${escapeHTML(x.title)}</div>
           <div class="reminder-deadline">Deadline: ${new Date(x.deadline).toLocaleString([],{
             day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"
-          })}${new Date(x.deadline).getTime()<=Date.now()?' • <span style="color:#f87171;font-weight:700">Overdue</span>':''}</div>
+          })}${(()=>{const ms=new Date(x.deadline).getTime()-Date.now();if(ms<=0)return ' • <span style="color:#f87171;font-weight:700">Overdue</span>';const d=Math.floor(ms/86400000),h=Math.floor(ms%86400000/3600000),m=Math.floor(ms%3600000/60000);return ' • <strong>'+(d>0?d+"d "+h+"h left":h>0?h+"h "+m+"m left":m+"m left")+'</strong>';})()}</div>
         </div>
         <button class="study-delete" onclick="deleteDeadlineReminder(${x.id})">×</button>
       </div>
@@ -2299,5 +2504,6 @@ renderRoutinePicks();
 </script>
 <script src="routine-backend.js"></script>
 
+<script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));}</script>
 </body>
 </html>
