@@ -33,7 +33,7 @@ create table if not exists public.uiu_page_visits (
   page_path text not null,
   visited_at timestamptz not null default now(),
   constraint uiu_valid_analytics_page check (
-    page_path in ('home', 'cgpa', 'cover', 'games', 'reminder', 'routine')
+    page_path in ('home', 'cgpa', 'cover', 'games', 'reminder', 'routine', 'links', 'bus')
   )
 );
 
@@ -379,7 +379,7 @@ begin
     raise exception 'A signed-in browser session is required.';
   end if;
 
-  if p_page not in ('home', 'cgpa', 'cover', 'games', 'reminder', 'routine', 'links') then
+  if p_page not in ('home', 'cgpa', 'cover', 'games', 'reminder', 'routine', 'links', 'bus') then
     raise exception 'The requested analytics page is invalid.';
   end if;
 
@@ -555,3 +555,161 @@ grant execute on function public.uiu_publish_routine(text, text, text, jsonb) to
 grant execute on function public.uiu_track_site_activity(text, boolean) to authenticated;
 grant execute on function public.uiu_get_admin_analytics() to authenticated;
 grant execute on function public.uiu_get_admin_routine() to authenticated;
+
+/* ===== UIU Bus Tracking: verified driver + student live location ===== */
+-- Analytics page list also covers links/bus (older constraint missed them).
+alter table public.uiu_page_visits drop constraint if exists uiu_valid_analytics_page;
+alter table public.uiu_page_visits add constraint uiu_valid_analytics_page
+  check (page_path in ('home','cgpa','cover','games','reminder','routine','links','bus'));
+
+create table if not exists public.uiu_bus_drivers (
+  id bigint generated always as identity primary key,
+  bus_name text not null,
+  route text not null default '',
+  code_hash text not null unique,
+  active boolean not null default true,
+  created_at timestamptz not null default now()
+);
+create table if not exists public.uiu_bus_locations (
+  driver_id bigint primary key references public.uiu_bus_drivers (id) on delete cascade,
+  lat double precision not null,
+  lng double precision not null,
+  speed_kmh double precision not null default 0,
+  heading double precision,
+  accuracy_m double precision,
+  updated_at timestamptz not null default now()
+);
+create table if not exists public.uiu_student_locations (
+  user_id uuid primary key references auth.users (id) on delete cascade,
+  display_name text not null,
+  student_id text not null,
+  lat double precision not null,
+  lng double precision not null,
+  speed_kmh double precision not null default 0,
+  updated_at timestamptz not null default now()
+);
+alter table public.uiu_bus_drivers enable row level security;
+alter table public.uiu_bus_locations enable row level security;
+alter table public.uiu_student_locations enable row level security;
+revoke all on public.uiu_bus_drivers, public.uiu_bus_locations, public.uiu_student_locations from anon, authenticated;
+revoke all on sequence public.uiu_bus_drivers_id_seq from anon, authenticated;
+
+create or replace function public.uiu_bus_code_hash(p_code text)
+returns text language sql immutable set search_path = '' as $$
+  select encode(sha256(convert_to(upper(replace(coalesce(p_code,''),'-','')),'UTF8')),'hex');
+$$;
+
+-- Admin creates a one-time-shown driver code for a bus. Only the hash is stored.
+create or replace function public.uiu_admin_create_driver_code(p_bus_name text, p_route text)
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare v_code text; v_id bigint;
+begin
+  if not (select public.uiu_is_admin()) then raise exception 'Administrator access is required.'; end if;
+  if length(trim(coalesce(p_bus_name,''))) < 2 then raise exception 'Bus name is required.'; end if;
+  v_code := upper(substr(md5(gen_random_uuid()::text),1,4)) || '-' || upper(substr(md5(gen_random_uuid()::text),1,4));
+  insert into public.uiu_bus_drivers (bus_name, route, code_hash)
+  values (left(trim(p_bus_name),60), left(trim(coalesce(p_route,'')),80), public.uiu_bus_code_hash(v_code))
+  returning id into v_id;
+  return jsonb_build_object('id',v_id,'bus_name',trim(p_bus_name),'route',trim(coalesce(p_route,'')),'code',v_code);
+end; $$;
+
+create or replace function public.uiu_admin_list_drivers()
+returns jsonb language plpgsql stable security definer set search_path = '' as $$
+begin
+  if not (select public.uiu_is_admin()) then raise exception 'Administrator access is required.'; end if;
+  return coalesce((select jsonb_agg(jsonb_build_object(
+      'id',d.id,'bus_name',d.bus_name,'route',d.route,'active',d.active,
+      'sharing', exists(select 1 from public.uiu_bus_locations l where l.driver_id=d.id and l.updated_at > now()-interval '2 minutes')
+    ) order by d.id desc) from public.uiu_bus_drivers d),'[]'::jsonb);
+end; $$;
+
+create or replace function public.uiu_admin_set_driver_active(p_id bigint, p_active boolean)
+returns void language plpgsql security definer set search_path = '' as $$
+begin
+  if not (select public.uiu_is_admin()) then raise exception 'Administrator access is required.'; end if;
+  update public.uiu_bus_drivers set active=p_active where id=p_id;
+  if not p_active then delete from public.uiu_bus_locations where driver_id=p_id; end if;
+end; $$;
+
+-- Driver publishes live location; code is verified on the server every time.
+create or replace function public.uiu_driver_publish(p_code text, p_lat double precision, p_lng double precision, p_speed_kmh double precision, p_heading double precision, p_accuracy_m double precision)
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare v_driver public.uiu_bus_drivers;
+begin
+  if (select auth.uid()) is null then raise exception 'A signed-in browser session is required.'; end if;
+  select * into v_driver from public.uiu_bus_drivers
+   where code_hash = public.uiu_bus_code_hash(p_code) and active;
+  if v_driver.id is null then raise exception 'Invalid or inactive driver code.'; end if;
+  if p_lat not between 20 and 27 or p_lng not between 88 and 93 then raise exception 'Location is outside Bangladesh.'; end if;
+  insert into public.uiu_bus_locations (driver_id,lat,lng,speed_kmh,heading,accuracy_m,updated_at)
+  values (v_driver.id,p_lat,p_lng,least(greatest(coalesce(p_speed_kmh,0),0),120),p_heading,p_accuracy_m,now())
+  on conflict (driver_id) do update set lat=excluded.lat,lng=excluded.lng,
+    speed_kmh=excluded.speed_kmh,heading=excluded.heading,accuracy_m=excluded.accuracy_m,updated_at=now();
+  return jsonb_build_object('bus_name',v_driver.bus_name,'route',v_driver.route);
+end; $$;
+
+create or replace function public.uiu_driver_stop(p_code text)
+returns void language plpgsql security definer set search_path = '' as $$
+begin
+  delete from public.uiu_bus_locations l using public.uiu_bus_drivers d
+   where l.driver_id=d.id and d.code_hash=public.uiu_bus_code_hash(p_code);
+end; $$;
+
+-- Student publishes live location after name + UIU student ID check.
+create or replace function public.uiu_student_publish(p_name text, p_student_id text, p_lat double precision, p_lng double precision, p_speed_kmh double precision)
+returns void language plpgsql security definer set search_path = '' as $$
+begin
+  if (select auth.uid()) is null then raise exception 'A signed-in browser session is required.'; end if;
+  if length(trim(coalesce(p_name,''))) < 2 then raise exception 'Your name is required.'; end if;
+  if coalesce(p_student_id,'') !~ '^011[0-9]{7}$' then raise exception 'Enter a valid UIU student ID (10 digits, starting 011).'; end if;
+  if p_lat not between 20 and 27 or p_lng not between 88 and 93 then raise exception 'Location is outside Bangladesh.'; end if;
+  insert into public.uiu_student_locations (user_id,display_name,student_id,lat,lng,speed_kmh,updated_at)
+  values ((select auth.uid()),left(trim(p_name),40),p_student_id,p_lat,p_lng,least(greatest(coalesce(p_speed_kmh,0),0),120),now())
+  on conflict (user_id) do update set display_name=excluded.display_name,student_id=excluded.student_id,
+    lat=excluded.lat,lng=excluded.lng,speed_kmh=excluded.speed_kmh,updated_at=now();
+end; $$;
+
+create or replace function public.uiu_student_stop()
+returns void language plpgsql security definer set search_path = '' as $$
+begin
+  delete from public.uiu_student_locations where user_id=(select auth.uid());
+end; $$;
+
+-- Public live map data: only fresh locations (<2 min). Student IDs never leave the server.
+create or replace function public.uiu_get_bus_map()
+returns jsonb language plpgsql security definer set search_path = '' as $$
+begin
+  delete from public.uiu_bus_locations where updated_at < now()-interval '30 minutes';
+  delete from public.uiu_student_locations where updated_at < now()-interval '30 minutes';
+  return jsonb_build_object(
+    'buses', coalesce((select jsonb_agg(jsonb_build_object(
+        'id',d.id,'bus_name',d.bus_name,'route',d.route,'lat',l.lat,'lng',l.lng,
+        'speed_kmh',l.speed_kmh,'heading',l.heading,'accuracy_m',l.accuracy_m,
+        'updated_at',l.updated_at) order by d.bus_name)
+      from public.uiu_bus_locations l join public.uiu_bus_drivers d on d.id=l.driver_id
+      where d.active and l.updated_at > now()-interval '2 minutes'),'[]'::jsonb),
+    'students', coalesce((select jsonb_agg(jsonb_build_object(
+        'name',s.display_name,'lat',s.lat,'lng',s.lng,'speed_kmh',s.speed_kmh,
+        'updated_at',s.updated_at) order by s.display_name)
+      from public.uiu_student_locations s
+      where s.updated_at > now()-interval '2 minutes'),'[]'::jsonb)
+  );
+end; $$;
+
+revoke all on function public.uiu_bus_code_hash(text) from public;
+revoke all on function public.uiu_admin_create_driver_code(text,text) from public;
+revoke all on function public.uiu_admin_list_drivers() from public;
+revoke all on function public.uiu_admin_set_driver_active(bigint,boolean) from public;
+revoke all on function public.uiu_driver_publish(text,double precision,double precision,double precision,double precision,double precision) from public;
+revoke all on function public.uiu_driver_stop(text) from public;
+revoke all on function public.uiu_student_publish(text,text,double precision,double precision,double precision) from public;
+revoke all on function public.uiu_student_stop() from public;
+revoke all on function public.uiu_get_bus_map() from public;
+grant execute on function public.uiu_admin_create_driver_code(text,text) to authenticated;
+grant execute on function public.uiu_admin_list_drivers() to authenticated;
+grant execute on function public.uiu_admin_set_driver_active(bigint,boolean) to authenticated;
+grant execute on function public.uiu_driver_publish(text,double precision,double precision,double precision,double precision,double precision) to authenticated;
+grant execute on function public.uiu_driver_stop(text) to authenticated;
+grant execute on function public.uiu_student_publish(text,text,double precision,double precision,double precision) to authenticated;
+grant execute on function public.uiu_student_stop() to authenticated;
+grant execute on function public.uiu_get_bus_map() to anon, authenticated;

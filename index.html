@@ -15,6 +15,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{--bg:#0d1117;--card:#161b27;--card2:#1e2535;--border:#252d3d;--accent:#6366f1;--accent2:#8b5cf6;--cyan:#06b6d4;--green:#10b981;--amber:#f59e0b;--red:#ef4444;--orange:#f97316;--text:#e2e8f0;--muted:#64748b;--r:12px}
@@ -592,6 +594,7 @@ body.dark-theme{background:radial-gradient(ellipse 70% 50% at 15% 5%,rgba(99,102
         <button id="navReminder" onclick="showView('reminder')">🔔 Reminders</button>
     <button id="navRoutine" onclick="showView('routine')">🗓️ Routine</button>
     <button id="navLinks" onclick="showView('links')">🔗 UIU Links</button>
+    <button id="navBus" onclick="showView('bus')">🚌 Bus Tracking</button>
     <button id="navAdmin" onclick="showView('admin')">🔐 Admin</button>
     <button id="themeToggle" class="theme-toggle" onclick="toggleTheme()" title="Toggle light and dark theme" aria-label="Toggle theme" aria-pressed="false">☾</button>
   </div>
@@ -684,7 +687,12 @@ body.dark-theme{background:radial-gradient(ellipse 70% 50% at 15% 5%,rgba(99,102
         <span class="tool-card-copy"><strong>UIU Links</strong><span>UCAM, eLMS, library, departments — sob official link ek jaygay, search + favorite soho.</span></span>
         <span class="tool-card-arrow" aria-hidden="true">↗</span>
       </button>
-      <button class="tool-card" type="button" onclick="showView('games')">
+            <button class="tool-card" type="button" onclick="showView('bus')">
+        <span class="tool-icon">🚌</span>
+        <span class="tool-card-copy"><strong>UIU Bus Tracking</strong><span>Bus kothay ache, speed koto, aste koto time lagbe — live map-e dekho.</span></span>
+        <span class="tool-card-arrow">→</span>
+      </button>
+<button class="tool-card" type="button" onclick="showView('games')">
         <span class="tool-icon" aria-hidden="true">✳</span>
         <span class="tool-card-copy"><strong>Quick Games</strong><span>Take a short study break with games you can play in your browser.</span></span>
         <span class="tool-card-arrow" aria-hidden="true">↗</span>
@@ -1256,6 +1264,63 @@ body.dark-theme{background:radial-gradient(ellipse 70% 50% at 15% 5%,rgba(99,102
   </div>
 </section>
 
+<section id="busView" class="view">
+  <div style="max-width:980px;margin:0 auto;padding:28px 16px 70px">
+    <div style="text-align:center;margin-bottom:18px">
+      <div class="badge">🚌 UIU Bus Tracking</div>
+      <h1 style="font-family:Outfit,sans-serif;font-size:clamp(1.8rem,5vw,2.6rem);margin:6px 0">Bus kothay ache, live dekho</h1>
+      <p style="color:var(--muted);max-width:620px;margin:0 auto">Driver location share korle jekono student map-e bus dekhte parbe — kothay ache, speed koto, aste koto time lagbe. Student-rao nijer live location share korte parbe.</p>
+    </div>
+
+    <div class="block">
+      <div class="block-head"><div class="block-title">🗺️ Live Map</div>
+        <button class="btn btn-ghost btn-sm" onclick="busLocateMe()">📍 Amar location</button></div>
+      <div id="busMap" style="height:460px;width:100%;z-index:1"></div>
+      <div style="padding:12px 20px"><div id="busMapStatus" style="font-size:.85rem;color:var(--muted)">Live bus load hocche…</div></div>
+    </div>
+
+    <div class="block">
+      <div class="block-head"><div class="block-title">🚌 Live Bus</div></div>
+      <div style="padding:16px 20px"><div id="busList"></div></div>
+    </div>
+
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px">
+      <button id="busTabDriver" class="btn btn-primary" style="flex:1;min-width:160px;justify-content:center;padding:14px" onclick="busShowPanel('driver')">🧑‍✈️ Ami Bus Driver</button>
+      <button id="busTabStudent" class="btn btn-ghost" style="flex:1;min-width:160px;justify-content:center;padding:14px" onclick="busShowPanel('student')">🎓 Ami Student</button>
+    </div>
+
+    <div class="block" id="busDriverPanel">
+      <div class="block-head"><div class="block-title">🧑‍✈️ Driver — Bus-er live location share koro</div><span class="cnt-badge">Verified</span></div>
+      <div style="padding:16px 20px">
+        <label style="display:block;font-size:.72rem;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">Driver Code (admin theke nao)</label>
+        <input class="inp" id="busDriverCode" placeholder="jemon: AB12-CD34" autocomplete="off" style="max-width:320px;text-transform:uppercase">
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
+          <button id="busDriverStartBtn" class="btn btn-primary" onclick="busDriverStart()">▶️ Location share shuru koro</button>
+          <button id="busDriverStopBtn" class="btn btn-ghost" style="display:none" onclick="busDriverStop()">⏹️ Sharing bondho koro</button>
+        </div>
+        <div id="busDriverStatus" style="margin-top:12px;font-size:.88rem;color:var(--muted)">Code chara keu bus hisebe location dite parbe na — code server-e verify hoy. Sharing-er somoy ei page khula rakho, screen on thakbe.</div>
+      </div>
+    </div>
+
+    <div class="block" id="busStudentPanel" style="display:none">
+      <div class="block-head"><div class="block-title">🎓 Student — Nijer live location share koro</div><span class="cnt-badge">ID check</span></div>
+      <div style="padding:16px 20px">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px">
+          <div><label style="display:block;font-size:.72rem;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">Tomar Naam</label>
+          <input class="inp" id="busStudentName" placeholder="jemon: Shakib"></div>
+          <div><label style="display:block;font-size:.72rem;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">UIU Student ID</label>
+          <input class="inp" id="busStudentId" placeholder="011XXXXXXXX" inputmode="numeric" maxlength="10"></div>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
+          <button id="busStudentStartBtn" class="btn btn-primary" onclick="busStudentStart()">▶️ Amar location share koro</button>
+          <button id="busStudentStopBtn" class="btn btn-ghost" style="display:none" onclick="busStudentStop()">⏹️ Sharing bondho koro</button>
+        </div>
+        <div id="busStudentStatus" style="margin-top:12px;font-size:.88rem;color:var(--muted)">Student ID verify korei share hobe. Map-e shudhu naam dekhabe, ID dekhabe na. Location 2 minute update na hole auto lukiye jabe, ar Stop chaple sathe sathe muche jabe.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section id="adminView" class="view">
   <div class="admin-page">
     <div class="admin-hero">
@@ -1356,6 +1421,18 @@ body.dark-theme{background:radial-gradient(ellipse 70% 50% at 15% 5%,rgba(99,102
         </div>
         <div id="adminSessionStatus" class="admin-status" role="status">Session security active.</div>
       </section>
+      <section class="admin-card">
+        <h2>🚌 Bus driver codes</h2>
+        <p>Prottek bus-er jonno ekta driver code banao, code-ta driver-ke dao. Driver code diyei bus-er live location share korte parbe — code chara keu parbe na.</p>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:12px 0">
+          <input class="inp" id="adminBusName" placeholder="Bus-er naam, jemon: Bus 1">
+          <input class="inp" id="adminBusRoute" placeholder="Route, jemon: Mirpur → UIU">
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="adminCreateDriverCode()">➕ Driver code banao</button>
+        <button class="btn btn-ghost btn-sm" onclick="adminListDrivers()">↻ List refresh</button>
+        <div id="adminBusStatus" style="margin:12px 0;font-size:.9rem;color:var(--muted)"></div>
+        <div id="adminDriverList"></div>
+      </section>
     </div>
   </div>
 </section>
@@ -1376,7 +1453,7 @@ function showView(view){
   document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
   target.classList.add("active");
   document.querySelectorAll(".nav button").forEach(b=>b.classList.remove("active"));
-  const nav={home:"navHome",cgpa:"navCgpa",cover:"navCover",games:"navGames",reminder:"navReminder",routine:"navRoutine",links:"navLinks",admin:"navAdmin"}[view];
+  const nav={home:"navHome",cgpa:"navCgpa",cover:"navCover",games:"navGames",reminder:"navReminder",routine:"navRoutine",links:"navLinks",bus:"navBus",admin:"navAdmin"}[view];
   if(nav)document.getElementById(nav).classList.add("active");
   currentAppView=view;
   window.currentAppView=view;
@@ -1385,6 +1462,8 @@ function showView(view){
   if(view==="home"&&typeof renderTodayStrip==="function")renderTodayStrip();
   if(typeof trackSiteActivity==="function"){if(view==="routine")void trackSiteActivity("routine",true);else if(view!=="admin")void trackSiteActivity(view,true);}
   if(view==="admin"&&typeof refreshAdminAccess==="function")void refreshAdminAccess();
+  if(view==="bus"&&typeof initBusTracking==="function")initBusTracking();
+  if(view==="admin"&&typeof adminListDrivers==="function")void adminListDrivers();
 }
 function printWithClass(cls){
   document.body.classList.add(cls);
@@ -3000,6 +3079,7 @@ renderRoutinePicks();
 
 </script>
 <script src="routine-backend.js"></script>
+<script src="bus-tracking.js"></script>
 
 <script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));}</script>
 </body>

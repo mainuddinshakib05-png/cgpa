@@ -3,6 +3,10 @@
 Student tools for United International University (UIU), live at
 **https://mainuddinshakib05-png.github.io/cgpa/**
 
+## UIU Bus Tracking
+
+Live map with two verified options: bus drivers share live location with an admin-issued driver code (checked on the server), and students share live location after a UIU student ID check. Students see each bus position, speed, distance and ETA to them and to UIU campus, with a Google Maps link. Locations show only while fresh (<2 minutes) and stop anytime.
+
 ## Tools
 
 - **CGPA Calculator** — semester CGPA, retakes, upgraded overall CGPA,
