@@ -661,7 +661,7 @@ body.dark-theme{background:radial-gradient(ellipse 70% 50% at 15% 5%,rgba(99,102
     <div class="tool-grid">
       <button class="tool-card" type="button" onclick="showView('cgpa')">
         <span class="tool-icon" aria-hidden="true">◎</span>
-        <span class="tool-card-copy"><strong>CGPA Calculator</strong><span>CGPA, retakes, target, marks-to-grade, attendance and final-exam planner — auto-saved.</span></span>
+        <span class="tool-card-copy"><strong>CGPA Calculator</strong><span>CGPA, retakes, target planner and marks-to-grade — auto-saved.</span></span>
         <span class="tool-card-arrow" aria-hidden="true">↗</span>
       </button>
       <button class="tool-card" type="button" onclick="showView('cover')">
@@ -783,59 +783,6 @@ body.dark-theme{background:radial-gradient(ellipse 70% 50% at 15% 5%,rgba(99,102
     </div>
   </div>
 
-
-  <div class="block" style="margin-top:8px">
-    <div class="block-head"><div class="block-title">🙋 Attendance Calculator</div><span class="cnt-badge">New</span></div>
-    <div style="padding:16px 20px">
-      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px">
-        <div><label style="display:block;font-size:.72rem;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">Classes Attended</label><input class="inp" id="attDone" type="number" min="0" step="1" placeholder="e.g. 18" oninput="calcAttendance()"></div>
-        <div><label style="display:block;font-size:.72rem;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">Classes Held</label><input class="inp" id="attTotal" type="number" min="0" step="1" placeholder="e.g. 24" oninput="calcAttendance()"></div>
-        <div><label style="display:block;font-size:.72rem;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">Target %</label><input class="inp" id="attTarget" type="number" min="1" max="100" step="1" value="75" oninput="calcAttendance()"></div>
-      </div>
-      <div id="attendance-result" style="margin-top:14px"></div>
-    </div>
-  </div>
-
-  <div class="block" style="margin-top:8px">
-    <div class="block-head"><div class="block-title">🏁 Final Exam Marks Needed</div><span class="cnt-badge">New</span></div>
-    <div style="padding:16px 20px">
-      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px">
-        <div><label style="display:block;font-size:.72rem;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">Marks So Far (of 100)</label><input class="inp" id="finCurrent" type="number" min="0" max="100" step="0.5" placeholder="e.g. 42" oninput="calcFinalNeeded()"></div>
-        <div><label style="display:block;font-size:.72rem;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">Final Exam Weight (marks)</label><input class="inp" id="finWeight" type="number" min="1" max="100" step="1" value="40" oninput="calcFinalNeeded()"></div>
-        <div><label style="display:block;font-size:.72rem;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">Target Total %</label><input class="inp" id="finTarget" type="number" min="0" max="100" step="1" value="90" oninput="calcFinalNeeded()"></div>
-      </div>
-      <div style="margin-top:10px;font-size:.75rem;color:var(--muted)">Example: quiz + mid + assignment theke 60-er moddhe 42 pele, final 40 marks hole "Marks So Far" = 42, weight = 40.</div>
-      <div id="final-needed-result" style="margin-top:14px"></div>
-    </div>
-  </div>
-
-  <div class="block" style="margin-top:8px">
-    <div class="block-head"><div class="block-title">💰 Tuition Estimator</div><span class="cnt-badge">New</span></div>
-    <div style="padding:16px 20px">
-      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px">
-        <div><label style="display:block;font-size:.72rem;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">Credits This Semester</label><input class="inp" id="tuiCredits" type="number" min="0" step="0.5" placeholder="e.g. 12" oninput="calcTuition()"></div>
-        <div><label style="display:block;font-size:.72rem;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">Per-Credit Fee (BDT)</label><input class="inp" id="tuiRate" type="number" min="0" step="100" placeholder="e.g. 6500" oninput="calcTuition()"></div>
-        <div><label style="display:block;font-size:.72rem;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">Waiver / Scholarship %</label><input class="inp" id="tuiWaiver" type="number" min="0" max="100" step="1" value="0" oninput="calcTuition()"></div>
-      </div>
-      <div id="tuition-result" style="margin-top:14px"></div>
-    </div>
-  </div>
-
-  <div class="block" style="margin-top:8px">
-    <div class="block-head"><div class="block-title">🔁 Percentage ⇄ Grade &amp; Calculator</div><span class="cnt-badge">New</span></div>
-    <div style="padding:16px 20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px">
-      <div>
-        <label style="display:block;font-size:.72rem;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">Percentage (%)</label>
-        <input class="inp" id="pctInput" type="number" min="0" max="100" step="0.5" placeholder="e.g. 86" oninput="convertPct()">
-        <div id="pctResult" style="margin-top:10px;font-size:.9rem;line-height:1.6"></div>
-      </div>
-      <div>
-        <label style="display:block;font-size:.72rem;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">Quick Calculator</label>
-        <input class="inp" id="calcInput" placeholder="e.g. (42+35)/2*100" oninput="quickCalc()">
-        <div id="calcResult" style="margin-top:10px;font-size:.9rem;line-height:1.6"></div>
-      </div>
-    </div>
-  </div>
 
   <div class="block" style="margin-top:8px">
     <div class="block-head"><div class="block-title">📊 UIU Grading Reference</div></div>
@@ -2147,35 +2094,7 @@ let reactionState='idle',reactionStartTime=0,reactionTimer=null,reactionBestVal=
 try{reset2048();snakeDraw();breakoutReset();flappyStart();flappy.running=false;flappy.started=false;flappyDraw();memoryReset();tttReset();mineReset();colorDraw();reactionStart();clearTimeout(reactionTimer);reactionState='idle';document.getElementById('reactionBox').textContent='CLICK TO START';requestAnimationFrame(breakoutTick);requestAnimationFrame(flappyLoop);trapStart();}catch(err){console.error('Game initialization error:',err);}
 
 
-/* ===== Study tools: attendance, final-exam, bulk import, pomodoro, flashcards, word counter, today strip ===== */
-function calcAttendance(){
-  const out=document.getElementById("attendance-result");if(!out)return;
-  const done=parseFloat(document.getElementById("attDone")?.value),total=parseFloat(document.getElementById("attTotal")?.value),target=parseFloat(document.getElementById("attTarget")?.value);
-  if(!Number.isFinite(done)||!Number.isFinite(total)||total<=0){out.innerHTML='<div style="font-size:.82rem;color:var(--muted)">Attended ar held class dile percentage, koyta miss kora jabe, ar target-e pouchate koyta class lagbe dekhabe.</div>';return;}
-  if(done<0||done>total){out.innerHTML='<div class="warning-box" style="display:block">⚠️ Attended cannot be more than classes held.</div>';return;}
-  const pct=done/total*100,t=(Number.isFinite(target)&&target>0&&target<=100)?target:75;
-  let line;
-  if(pct>=t){
-    const canMiss=t>=100?0:Math.floor((done*100/t)-total);
-    line=`✅ Target ${t}% er upore acho. Aro <strong>${Math.max(0,canMiss)}</strong> class miss korleo ${t}% thakbe.`;
-  }else{
-    const need=t>=100?Infinity:Math.ceil((t*total-100*done)/(100-t));
-    line=`⚠️ Target ${t}% pete next <strong>${need}</strong> class tana attend korte hobe.`;
-  }
-  out.innerHTML=`<div class="result-card" style="padding:20px 16px;margin-bottom:0"><div class="cgpa-num" style="font-size:clamp(2.2rem,7vw,3.2rem)">${pct.toFixed(1)}%</div><div style="font-size:.86rem;color:var(--muted);margin-top:6px">${line}</div></div>`;
-}
-function calcFinalNeeded(){
-  const out=document.getElementById("final-needed-result");if(!out)return;
-  const cur=parseFloat(document.getElementById("finCurrent")?.value),w=parseFloat(document.getElementById("finWeight")?.value),target=parseFloat(document.getElementById("finTarget")?.value);
-  if(!Number.isFinite(cur)||!Number.isFinite(w)||w<=0||!Number.isFinite(target)){out.innerHTML='<div style="font-size:.82rem;color:var(--muted)">Marks so far, final weight ar target dile final-e koto lagbe dekhabe.</div>';return;}
-  const need=target-cur, maxTotal=cur+w;
-  const gradeFor=p=>GRADES.find(g=>p>=g.lo)||GRADES[GRADES.length-1];
-  let msg;
-  if(need<=0)msg=`🎉 Target already secured — final-e 0 peleo ${target}% hoye jabe.`;
-  else if(need>w)msg=`⚠️ ${target}% possible na — final-e full ${w} peleo total hobe ${maxTotal.toFixed(1)}% (${gradeFor(maxTotal).l}).`;
-  else msg=`Final-e <strong>${Math.ceil(need*2)/2}</strong> / ${w} marks lagbe (${(need/w*100).toFixed(0)}% of the final) to reach ${target}% (${gradeFor(target).l}).`;
-  out.innerHTML=`<div class="result-card" style="padding:20px 16px;margin-bottom:0"><div style="font-size:.95rem">${msg}</div><div style="font-size:.8rem;color:var(--muted);margin-top:6px">Best possible total: ${maxTotal.toFixed(1)}% (${gradeFor(maxTotal).l} · ${gradeFor(maxTotal).gp.toFixed(2)})</div></div>`;
-}
+/* ===== Study tools: bulk import, pomodoro, flashcards, word counter, today strip ===== */
 function importBulkCourses(){
   const text=document.getElementById("bulkCourses")?.value||"",msg=document.getElementById("bulkMsg");
   let added=0,skipped=0;
@@ -2290,15 +2209,7 @@ function renderTodayStrip(){
 }
 
 
-/* ===== Batch 4: tuition, citation, study planner, notes, manual routine, backup/share ===== */
-function calcTuition(){
-  const out=document.getElementById("tuition-result");if(!out)return;
-  const cr=parseFloat(document.getElementById("tuiCredits")?.value),rate=parseFloat(document.getElementById("tuiRate")?.value),wv=parseFloat(document.getElementById("tuiWaiver")?.value)||0;
-  if(!Number.isFinite(cr)||!Number.isFinite(rate)||cr<0||rate<0){out.innerHTML='<div style="font-size:.82rem;color:var(--muted)">Credits ar per-credit fee dile semester tuition estimate dekhabe. Fee ta nijer department onujayi boshao.</div>';return;}
-  const gross=cr*rate,discount=gross*Math.min(100,Math.max(0,wv))/100,net=gross-discount;
-  const fmt=n=>"BDT "+Math.round(n).toLocaleString("en-IN");
-  out.innerHTML=`<div class="result-card" style="padding:20px 16px;margin-bottom:0"><div class="cgpa-num" style="font-size:clamp(1.9rem,6vw,2.8rem)">${fmt(net)}</div><div style="font-size:.85rem;color:var(--muted);margin-top:6px">${cr} credits × ${fmt(rate)} = ${fmt(gross)}${discount?` − waiver ${fmt(discount)}`:""} · monthly (4 kisti) ≈ ${fmt(net/4)}</div></div>`;
-}
+/* ===== Batch 4: citation, study planner, notes, manual routine, backup/share ===== */
 function makeCitation(){
   const a=document.getElementById("citeAuthor")?.value.trim(),y=document.getElementById("citeYear")?.value.trim(),t=document.getElementById("citeTitle")?.value.trim(),src=document.getElementById("citeSource")?.value.trim();
   const out=document.getElementById("citeResult");if(!out)return;
@@ -2382,24 +2293,7 @@ function shareSite(){
 }
 
 
-/* ===== Batch 6: converter, calculator, text tools, image compressor, pomo week, exports ===== */
-function convertPct(){
-  const out=document.getElementById("pctResult");if(!out)return;
-  const v=parseFloat(document.getElementById("pctInput")?.value);
-  if(!Number.isFinite(v)){out.innerHTML='<span style="color:var(--muted)">Percentage dile letter grade ar grade point dekhabe.</span>';return;}
-  const p=Math.min(100,Math.max(0,v)),g=GRADES.find(x=>p>=x.lo)||GRADES[GRADES.length-1];
-  out.innerHTML=`<strong style="font-size:1.3rem;color:${col(g.gp)}">${g.l}</strong> · GP <strong>${g.gp.toFixed(2)}</strong> · ${g.label}`;
-}
-function quickCalc(){
-  const out=document.getElementById("calcResult");if(!out)return;
-  const expr=(document.getElementById("calcInput")?.value||"").trim();
-  if(!expr){out.innerHTML='<span style="color:var(--muted)">+ − × ÷ ar bracket diye hisab likho.</span>';return;}
-  if(!/^[0-9+\-*/().\s%]+$/.test(expr)){out.innerHTML='<span style="color:#f87171">Shudhu number ar + - * / ( ) % use kora jabe.</span>';return;}
-  try{
-    const val=Function('"use strict";return('+expr.replace(/%/g,"/100")+')')();
-    out.innerHTML=Number.isFinite(val)?`= <strong style="font-size:1.2rem">${Math.round(val*10000)/10000}</strong>`:'<span style="color:#f87171">Hisab ta thik nai.</span>';
-  }catch(e){out.innerHTML='<span style="color:#f87171">Hisab ta thik nai.</span>';}
-}
+/* ===== Batch 6: text tools, image compressor, pomo week, exports ===== */
 function textTool(mode){
   const ta=document.getElementById("wordText");if(!ta)return;
   if(mode==="copy"){if(navigator.clipboard)navigator.clipboard.writeText(ta.value).catch(()=>{});return;}
@@ -2663,7 +2557,7 @@ document.addEventListener("keydown",e=>{
 document.getElementById("grade-ref").innerHTML=GRADES.map(g=>`<tr><td><strong>${g.l}</strong></td><td><span class="gp-pill" style="background:${col(g.gp)}1a;color:${col(g.gp)}">${g.gp.toFixed(2)}</span></td><td>${g.lo} – ${g.hi}</td><td style="color:${col(g.gp)}">${g.label}</td></tr>`).join("");
 if(!restoreCgpaDraft()){addRegCourse();addRegCourse();addRegCourse();renderRet();}
 cgpaDraftReady=true;
-showInputWarnings();calcMarksGrade();calcAttendance();calcFinalNeeded();calcTargetPlan();renderHistory();restoreCoverDraft();updateCover();pomoDraw();flashDraw();renderTodayStrip();calcTuition();makeCitation();planStudy();renderManualRoutine();convertPct();quickCalc();pomoWeekDraw();renderLinks();renderExpenses();typingReset();loadWeather();{const q=document.getElementById("quickNotes");if(q)q.value=localStorage.getItem("uiuQuickNotes")||"";}
+showInputWarnings();calcMarksGrade();calcTargetPlan();renderHistory();restoreCoverDraft();updateCover();pomoDraw();flashDraw();renderTodayStrip();makeCitation();planStudy();renderManualRoutine();pomoWeekDraw();renderLinks();renderExpenses();typingReset();loadWeather();{const q=document.getElementById("quickNotes");if(q)q.value=localStorage.getItem("uiuQuickNotes")||"";}
 
 /* Initial cover preview */
 try{updateCover();}catch(err){console.error("Cover initialization error:",err);}

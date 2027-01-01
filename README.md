@@ -7,8 +7,8 @@ Student tools for United International University (UIU), live at
 
 - **CGPA Calculator** — semester CGPA, retakes, upgraded overall CGPA,
   target-CGPA / graduation planner, semester history with trend chart,
-  a Marks → Grade predictor, an Attendance Calculator, a Final Exam
-  Marks Needed planner, a Tuition Estimator, and paste-a-course-list import. Entries auto-save
+  a Marks → Grade predictor, a target/graduation planner, semester
+  history, and paste-a-course-list import. Entries auto-save
   on your own device.
 - **Assignment Cover Generator** — Assignment / Lab Report / Project
   Report / Internship Report / Term Paper, normal and attractive styles,
