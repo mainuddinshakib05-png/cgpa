@@ -1273,6 +1273,15 @@ body.dark-theme{background:radial-gradient(ellipse 70% 50% at 15% 5%,rgba(99,102
     </div>
 
     <div class="block">
+      <div class="block-head"><div class="block-title">🛣️ Tomar Route Select Koro</div><span class="cnt-badge">Official UIU routes</span></div>
+      <div style="padding:16px 20px">
+        <select class="inp" id="busRouteFilter" onchange="busRouteChanged()" style="max-width:460px"></select>
+        <div id="busRouteStops" style="margin-top:12px;font-size:.88rem;line-height:1.7;color:var(--muted)"></div>
+        <div style="margin-top:8px;font-size:.75rem;color:var(--muted)">Route list official UIU Transportation Service page theke neya. <a target="_blank" rel="noopener" href="https://www.uiu.ac.bd/uiu-transportation-service/">Official page ↗</a></div>
+      </div>
+    </div>
+
+    <div class="block">
       <div class="block-head"><div class="block-title">🗺️ Live Map</div>
         <button class="btn btn-ghost btn-sm" onclick="busLocateMe()">📍 Amar location</button></div>
       <div id="busMap" style="height:460px;width:100%;z-index:1"></div>
@@ -1310,6 +1319,8 @@ body.dark-theme{background:radial-gradient(ellipse 70% 50% at 15% 5%,rgba(99,102
           <input class="inp" id="busStudentName" placeholder="jemon: Shakib"></div>
           <div><label style="display:block;font-size:.72rem;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">UIU Student ID</label>
           <input class="inp" id="busStudentId" placeholder="011XXXXXXXX" inputmode="numeric" maxlength="10"></div>
+          <div><label style="display:block;font-size:.72rem;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">Tomar Route</label>
+          <select class="inp" id="busStudentRoute"></select></div>
         </div>
         <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
           <button id="busStudentStartBtn" class="btn btn-primary" onclick="busStudentStart()">▶️ Amar location share koro</button>
@@ -1426,7 +1437,7 @@ body.dark-theme{background:radial-gradient(ellipse 70% 50% at 15% 5%,rgba(99,102
         <p>Prottek bus-er jonno ekta driver code banao, code-ta driver-ke dao. Driver code diyei bus-er live location share korte parbe — code chara keu parbe na.</p>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:12px 0">
           <input class="inp" id="adminBusName" placeholder="Bus-er naam, jemon: Bus 1">
-          <input class="inp" id="adminBusRoute" placeholder="Route, jemon: Mirpur → UIU">
+          <select class="inp" id="adminBusRoute"></select>
         </div>
         <button class="btn btn-primary btn-sm" onclick="adminCreateDriverCode()">➕ Driver code banao</button>
         <button class="btn btn-ghost btn-sm" onclick="adminListDrivers()">↻ List refresh</button>

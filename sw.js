@@ -1,6 +1,6 @@
 /* UIU Academic Toolkit service worker: network-first so students always
    get the newest version online, with a cached copy for offline use. */
-const CACHE = "uiu-toolkit-v9";
+const CACHE = "uiu-toolkit-v10";
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(["./", "./index.html"])).then(() => self.skipWaiting()));
 });

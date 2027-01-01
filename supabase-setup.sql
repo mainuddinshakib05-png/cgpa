@@ -588,6 +588,7 @@ create table if not exists public.uiu_student_locations (
   speed_kmh double precision not null default 0,
   updated_at timestamptz not null default now()
 );
+alter table public.uiu_student_locations add column if not exists route text not null default '';
 alter table public.uiu_bus_drivers enable row level security;
 alter table public.uiu_bus_locations enable row level security;
 alter table public.uiu_student_locations enable row level security;
@@ -656,17 +657,18 @@ begin
 end; $$;
 
 -- Student publishes live location after name + UIU student ID check.
-create or replace function public.uiu_student_publish(p_name text, p_student_id text, p_lat double precision, p_lng double precision, p_speed_kmh double precision)
+drop function if exists public.uiu_student_publish(text, text, double precision, double precision, double precision);
+create or replace function public.uiu_student_publish(p_name text, p_student_id text, p_lat double precision, p_lng double precision, p_speed_kmh double precision, p_route text default '')
 returns void language plpgsql security definer set search_path = '' as $$
 begin
   if (select auth.uid()) is null then raise exception 'A signed-in browser session is required.'; end if;
   if length(trim(coalesce(p_name,''))) < 2 then raise exception 'Your name is required.'; end if;
   if coalesce(p_student_id,'') !~ '^011[0-9]{7}$' then raise exception 'Enter a valid UIU student ID (10 digits, starting 011).'; end if;
   if p_lat not between 20 and 27 or p_lng not between 88 and 93 then raise exception 'Location is outside Bangladesh.'; end if;
-  insert into public.uiu_student_locations (user_id,display_name,student_id,lat,lng,speed_kmh,updated_at)
-  values ((select auth.uid()),left(trim(p_name),40),p_student_id,p_lat,p_lng,least(greatest(coalesce(p_speed_kmh,0),0),120),now())
+  insert into public.uiu_student_locations (user_id,display_name,student_id,lat,lng,speed_kmh,route,updated_at)
+  values ((select auth.uid()),left(trim(p_name),40),p_student_id,p_lat,p_lng,least(greatest(coalesce(p_speed_kmh,0),0),120),left(trim(coalesce(p_route,'')),80),now())
   on conflict (user_id) do update set display_name=excluded.display_name,student_id=excluded.student_id,
-    lat=excluded.lat,lng=excluded.lng,speed_kmh=excluded.speed_kmh,updated_at=now();
+    lat=excluded.lat,lng=excluded.lng,speed_kmh=excluded.speed_kmh,route=excluded.route,updated_at=now();
 end; $$;
 
 create or replace function public.uiu_student_stop()
@@ -689,7 +691,7 @@ begin
       from public.uiu_bus_locations l join public.uiu_bus_drivers d on d.id=l.driver_id
       where d.active and l.updated_at > now()-interval '2 minutes'),'[]'::jsonb),
     'students', coalesce((select jsonb_agg(jsonb_build_object(
-        'name',s.display_name,'lat',s.lat,'lng',s.lng,'speed_kmh',s.speed_kmh,
+        'name',s.display_name,'route',s.route,'lat',s.lat,'lng',s.lng,'speed_kmh',s.speed_kmh,
         'updated_at',s.updated_at) order by s.display_name)
       from public.uiu_student_locations s
       where s.updated_at > now()-interval '2 minutes'),'[]'::jsonb)
@@ -702,7 +704,7 @@ revoke all on function public.uiu_admin_list_drivers() from public;
 revoke all on function public.uiu_admin_set_driver_active(bigint,boolean) from public;
 revoke all on function public.uiu_driver_publish(text,double precision,double precision,double precision,double precision,double precision) from public;
 revoke all on function public.uiu_driver_stop(text) from public;
-revoke all on function public.uiu_student_publish(text,text,double precision,double precision,double precision) from public;
+revoke all on function public.uiu_student_publish(text,text,double precision,double precision,double precision,text) from public;
 revoke all on function public.uiu_student_stop() from public;
 revoke all on function public.uiu_get_bus_map() from public;
 grant execute on function public.uiu_admin_create_driver_code(text,text) to authenticated;
@@ -710,6 +712,6 @@ grant execute on function public.uiu_admin_list_drivers() to authenticated;
 grant execute on function public.uiu_admin_set_driver_active(bigint,boolean) to authenticated;
 grant execute on function public.uiu_driver_publish(text,double precision,double precision,double precision,double precision,double precision) to authenticated;
 grant execute on function public.uiu_driver_stop(text) to authenticated;
-grant execute on function public.uiu_student_publish(text,text,double precision,double precision,double precision) to authenticated;
+grant execute on function public.uiu_student_publish(text,text,double precision,double precision,double precision,text) to authenticated;
 grant execute on function public.uiu_student_stop() to authenticated;
 grant execute on function public.uiu_get_bus_map() to anon, authenticated;

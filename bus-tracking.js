@@ -5,6 +5,20 @@
 (() => {
   "use strict";
   const UIU = { lat: 23.798038, lng: 90.449842, name: "UIU Campus" };
+  /* Official UIU routes (uiu.ac.bd/uiu-transportation-service + latest transport notices) */
+  const UIU_ROUTES = [
+    { id: "Route-01", name: "Dhanmondi → UIU", stops: "Zigatola → Dhanmondi Keari Plaza → Shankar → Mohammadpur BRTC → Manik Mia Avenue → Farmgate → Kakoli → Gulshan 2 → Notun Bazar → UIU" },
+    { id: "Route-02", name: "Palashi → UIU", stops: "Palashi → Azimpur → Dhaka College → City College → West Kalabagan → Panthapath → Farmgate → Kakoli → Gulshan 2 → Notun Bazar → UIU" },
+    { id: "Route-03", name: "Mirpur → UIU", stops: "Technical → Mirpur 1 → Mirpur 2 → Mirpur 10 → Mirpur 11 → Mirpur 12 → ECB Chattar (Kalshi) → Kuril Flyover → Notun Bazar → UIU" },
+    { id: "Route-04", name: "Signboard → UIU", stops: "Signboard Mor → Hanif Flyover → Manik Nagar → Mugdapara → Bashabo → Khilgaon Police Fari → Abul Hotel → Rampura Bridge → Aftab Nagar → Sunvally → UIU" },
+    { id: "Route-05", name: "Jatrabari → UIU", stops: "Jatrabari Mor → Manik Nagar → Mugdapara → Bashabo → Khilgaon Police Fari → Abul Hotel → Rampura Bridge → Aftab Nagar → Sunvally → UIU" },
+    { id: "Route-06", name: "Uttara → UIU", stops: "Abdullahpur → House Building → Azampur → Jashimuddin → Airport → Khilkhet → Kuril Flyover → 300 ft → Bashundhara → UIU" },
+    { id: "Shuttle-Kuril", name: "Kuril Shuttle", stops: "UIU → Bashundhara → 300 ft Road → Kuril BRTC Bus Stand → UIU" },
+    { id: "Shuttle-EWU", name: "EWU Shuttle", stops: "East West University Gate → Lohar Bridge → Bottola → UIU" }
+  ];
+  const routeLabel = r => `${r.id} · ${r.name}`;
+  let selectedRoute = localStorage.getItem("uiuBusRoute") || "";
+  const routeMatch = value => !selectedRoute || String(value || "").startsWith(selectedRoute);
   const config = window.UIU_SUPABASE_CONFIG || {};
   const client = (window.supabase?.createClient && config.url && config.anonKey)
     ? window.supabase.createClient(config.url, config.anonKey) : null;
@@ -83,9 +97,11 @@
 
   function render() {
     initMap();
+    const shownBuses = buses.filter(b => routeMatch(b.route));
+    const shownStudents = students.filter(s2 => routeMatch(s2.route));
     if (busLayer) {
       busLayer.clearLayers();
-      buses.forEach(b => {
+      shownBuses.forEach(b => {
         L.marker([b.lat, b.lng], { icon: L.divIcon({ className: "", html: '<div style="font-size:28px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))">🚌</div>', iconSize: [34, 34], iconAnchor: [17, 17] }) })
           .addTo(busLayer).bindPopup(busInfoHtml(b));
         L.polyline([[b.lat, b.lng], [UIU.lat, UIU.lng]], { color: "#f58220", weight: 2, dashArray: "6 6", opacity: .7 }).addTo(busLayer);
@@ -93,14 +109,14 @@
     }
     if (studentLayer) {
       studentLayer.clearLayers();
-      students.forEach(s => {
+      shownStudents.forEach(s => {
         L.marker([s.lat, s.lng], { icon: L.divIcon({ className: "", html: '<div style="font-size:22px">🎓</div>', iconSize: [26, 26], iconAnchor: [13, 13] }) })
-          .addTo(studentLayer).bindPopup(`<b>🎓 ${esc(s.name)}</b><br>Speed: ${Math.round(s.speed_kmh)} km/h<br><small>Updated ${agoText(s.updated_at)}</small>`);
+          .addTo(studentLayer).bindPopup(`<b>🎓 ${esc(s.name)}</b>${s.route ? '<br>' + esc(s.route) : ''}<br>Speed: ${Math.round(s.speed_kmh)} km/h<br><small>Updated ${agoText(s.updated_at)}</small>`);
       });
     }
     const list = el("busList");
     if (list) {
-      list.innerHTML = buses.length ? buses.map(b => {
+      list.innerHTML = shownBuses.length ? shownBuses.map(b => {
         const distUiu = haversineKm(b, UIU);
         const mine = myPos ? ` · 📍 tomar theke ${haversineKm(b, myPos).toFixed(1)} km, aste ${etaText(haversineKm(b, myPos), b.speed_kmh)}` : "";
         return `<div style="border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:10px">
@@ -112,7 +128,7 @@
         : '<div style="color:var(--muted);font-size:.88rem">Ekhon kono bus live nai. Driver location share shuru korle ekhane dekhabe.</div>';
     }
     setStatus("busMapStatus",
-      `Live: ${buses.length} bus · ${students.length} student location share korche`, buses.length > 0);
+      `Live: ${shownBuses.length} bus · ${shownStudents.length} student location share korche${selectedRoute ? ' (' + selectedRoute + ')' : ''}`, shownBuses.length > 0);
   }
 
   async function refresh() {
@@ -128,12 +144,41 @@
   }
 
   window.initBusTracking = () => {
+    fillRouteSelects();
     initMap();
     if (map) setTimeout(() => map.invalidateSize(), 60);
     refresh();
     if (!pollTimer) pollTimer = setInterval(() => {
       if (el("busView")?.classList.contains("active")) refresh();
     }, 8000);
+  };
+
+  function fillRouteSelects() {
+    const opts = UIU_ROUTES.map(r => `<option value="${r.id}">${routeLabel(r)}</option>`).join("");
+    const filter = el("busRouteFilter");
+    if (filter && !filter.options.length) {
+      filter.innerHTML = '<option value="">🚌 Sob Route (All)</option>' + opts;
+      filter.value = selectedRoute;
+    }
+    const student = el("busStudentRoute");
+    if (student && !student.options.length) { student.innerHTML = opts; if (selectedRoute) student.value = selectedRoute; }
+    const admin = el("adminBusRoute");
+    if (admin && !admin.options.length) admin.innerHTML = opts;
+    showRouteStops();
+  }
+  function showRouteStops() {
+    const box = el("busRouteStops"); if (!box) return;
+    const r = UIU_ROUTES.find(x => x.id === selectedRoute);
+    box.innerHTML = r
+      ? `<strong style="color:var(--text)">${routeLabel(r)}</strong><br>🛑 ${esc(r.stops)}`
+      : "Sob route-er bus ek sathe dekhacche. Nijer route select korle shudhu oi route-er bus ar stop gula dekhabe.";
+  }
+  window.busRouteChanged = () => {
+    selectedRoute = el("busRouteFilter").value;
+    localStorage.setItem("uiuBusRoute", selectedRoute);
+    const student = el("busStudentRoute");
+    if (student && selectedRoute) student.value = selectedRoute;
+    showRouteStops(); render();
   };
 
   window.busShowPanel = which => {
@@ -221,8 +266,10 @@
       myPos = { lat: pos.coords.latitude, lng: pos.coords.longitude };
       const speed = speedFrom(pos, prevStudent);
       prevStudent = { ...myPos, t: pos.timestamp };
+      const routeSel = el("busStudentRoute");
+      const route = routeSel ? routeLabel(UIU_ROUTES.find(r => r.id === routeSel.value) || UIU_ROUTES[0]) : "";
       const { error } = await client.rpc("uiu_student_publish", {
-        p_name: name, p_student_id: sid, p_lat: myPos.lat, p_lng: myPos.lng, p_speed_kmh: speed
+        p_name: name, p_student_id: sid, p_lat: myPos.lat, p_lng: myPos.lng, p_speed_kmh: speed, p_route: route
       });
       if (error) { setStatus("busStudentStatus", "❌ " + error.message); window.busStudentStop(false); return; }
       setStatus("busStudentStatus", `✅ Tomar live location map-e ache · speed ${Math.round(speed)} km/h. Bondho korte Stop chap dao.`, true);
@@ -244,7 +291,9 @@
 
   /* Admin: create/list/deactivate driver codes */
   window.adminCreateDriverCode = async () => {
-    const bus = el("adminBusName").value.trim(), route = el("adminBusRoute").value.trim();
+    const bus = el("adminBusName").value.trim();
+    const routeObj = UIU_ROUTES.find(r => r.id === el("adminBusRoute").value) || UIU_ROUTES[0];
+    const route = routeLabel(routeObj);
     if (!bus) { setStatus("adminBusStatus", "Bus-er naam dao, jemon: Bus 1"); return; }
     const { data, error } = await client.rpc("uiu_admin_create_driver_code", { p_bus_name: bus, p_route: route });
     if (error) { setStatus("adminBusStatus", "❌ " + error.message); return; }
@@ -252,10 +301,11 @@
       `✅ <b>${esc(data.bus_name)}</b>${data.route ? " (" + esc(data.route) + ")" : ""} driver code: ` +
       `<b style="font-size:1.15rem;letter-spacing:.08em">${esc(data.code)}</b><br>` +
       `<small>Ei code ta driver-ke dao. Code ekbar-i dekhano hocche — hariye gele notun banate hobe.</small>`;
-    el("adminBusName").value = ""; el("adminBusRoute").value = "";
+    el("adminBusName").value = "";
     window.adminListDrivers();
   };
   window.adminListDrivers = async () => {
+    fillRouteSelects();
     const box = el("adminDriverList"); if (!box || !client) return;
     const { data, error } = await client.rpc("uiu_admin_list_drivers");
     if (error) { box.innerHTML = ""; return; }
@@ -275,6 +325,7 @@
 
   // Restore saved driver code / student info
   document.addEventListener("DOMContentLoaded", () => {
+    fillRouteSelects();
     const code = localStorage.getItem("uiuBusDriverCode");
     if (code && el("busDriverCode")) el("busDriverCode").value = code;
     try {
